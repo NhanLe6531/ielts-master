@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Master - Học Từ & Cụm Từ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 700px;
+        }
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+        }
+        /* --- Style cho thanh Tabs --- */
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #1a73e8;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background-color: white;
+            color: #1a73e8;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background-color: #1a73e8;
+            color: white;
+        }
+        
+        /* --- Style chung cho Game --- */
+        .game-area {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .game-area.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .meaning-display {
+            font-size: 1.5rem;
+            color: #e74c3c;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            font-size: 1.2rem;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .start-btn {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background-color 0.3s;
+        }
+        .start-btn:hover {
+            background-color: #1557b0;
+        }
+
+        /* --- Mode 1: Luyện Phản Xạ --- */
+        .word-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            letter-spacing: 2px;
+            margin: 10px 0;
+            user-select: none;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #1a73e8;
+        }
+
+        /* --- Mode 2: Ôn Từ Vựng (Trắc nghiệm) --- */
+        .quiz-question {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            min-height: 60px;
+        }
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .option-btn {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 80px;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #1a73e8;
+            background-color: #e8f0fe;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>IELTS Master</h1>
+    
+    <div class="tabs">
+        <button class="tab-btn active" id="btn-tab-1" onclick="switchTab(1)">Gõ Từ Đơn</button>
+        <button class="tab-btn" id="btn-tab-2" onclick="switchTab(2)">Ôn Theo Cụm</button>
+    </div>
+    
+    <!-- MỤC 1: LUYỆN PHẢN XẠ (ĐÁNH MÁY TỪ ĐƠN) -->
+    <div id="mode-1" class="game-area active">
+        <p style="color: #666; margin-top: -10px; margin-bottom: 20px;">Gõ chính xác từ tiếng Anh hiện trên màn hình</p>
+        <div class="word-display" id="type-word">Ready?</div>
+        <div class="meaning-display" id="type-meaning">Sẵn sàng chưa?</div>
+        
+        <input type="text" id="type-input" placeholder="Nhấn Bắt đầu để chơi..." disabled autocomplete="off">
+        
+        <div class="stats">
+            <div>Thời gian: <strong id="type-time">3600</strong>s</div>
+            <div>Điểm: <strong id="type-score">0</strong></div>
+        </div>
+        <button class="start-btn" onclick="initTypeGame()">Bắt đầu / Chơi lại</button>
+    </div>
+
+    <!-- MỤC 2: ÔN THEO CỤM (TRẮC NGHIỆM 4 ĐÁP ÁN) -->
+    <div id="mode-2" class="game-area">
+        <p style="color: #666; margin-top: -10px; margin-bottom: 20px;">Chọn cụm từ tiếng Anh có nghĩa tương ứng</p>
+        <div class="quiz-question" id="quiz-question">Ready?</div>
+        
+        <div class="options-container">
+            <button class="option-btn" id="option-1" disabled onclick="checkAnswer(this)">Option A</button>
+            <button class="option-btn" id="option-2" disabled onclick="checkAnswer(this)">Option B</button>
+            <button class="option-btn" id="option-3" disabled onclick="checkAnswer(this)">Option C</button>
+            <button class="option-btn" id="option-4" disabled onclick="checkAnswer(this)">Option D</button>
+        </div>
+        
+        <div class="stats">
+            <div>Thời gian: <strong id="quiz-time">3600</strong>s</div>
+            <div>Điểm: <strong id="quiz-score">0</strong></div>
+        </div>
+        <button class="start-btn" onclick="initQuizGame()">Bắt đầu / Chơi lại</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // KHO DỮ LIỆU SỐ 1: CHỈ CHỨA TỪ ĐƠN
+    // ==========================================
+    const singleWords = [
+        { en: "abandon", vi: "từ bỏ" },
+        { en: "accommodate", vi: "cung cấp chỗ ở, đáp ứng" },
+        { en: "accumulate", vi: "tích lũy" },
+        { en: "adequate", vi: "đầy đủ, thỏa đáng" },
+        { en: "ambiguous", vi: "mơ hồ, nhập nhằng" },
+	{ en: "opportunity", vi: "cơ hội" },
+        { en: "development", vi: "sự phát triển" },
+        { en: "environment", vi: "môi trường" },
+        { en: "opportunity", vi: "cơ hội" },
+        { en: "development", vi: "sự phát triển" },
+        { en: "environment", vi: "môi trường" },
+        { en: "knowledge", vi: "kiến thức" },
+        { en: "experience", vi: "kinh nghiệm" },
+        { en: "technology", vi: "công nghệ" },
+        { en: "beautiful", vi: "xinh đẹp" },
+        { en: "important", vi: "quan trọng" },
+        { en: "understand", vi: "hiểu" },
+        { en: "vocabulary", vi: "từ vựng" },
+        { en: "keyboard", vi: "bàn phím" },
+        { en: "engineer", vi: "kỹ sư" },
+        { en: "challenge", vi: "thử thách" },
+        { en: "success", vi: "thành công" },
+        { en: "education", vi: "giáo dục" },
+        { en: "community", vi: "cộng đồng" },
+        { en: "language", vi: "ngôn ngữ" },
+        { en: "practice", vi: "luyện tập" },
+        { en: "abandon", vi: "từ bỏ" },
+        { en: "accommodate", vi: "cung cấp chỗ ở, đáp ứng" },
+        { en: "accomplish", vi: "hoàn thành" },
+        { en: "accumulate", vi: "tích lũy" },
+        { en: "accuracy", vi: "sự chính xác" },
+        { en: "achieve", vi: "đạt được" },
+        { en: "acquire", vi: "thu được, lĩnh hội" },
+        { en: "adapt", vi: "thích nghi" },
+        { en: "adequate", vi: "đầy đủ, thỏa đáng" },
+        { en: "adjacent", vi: "liền kề" },
+        { en: "adjust", vi: "điều chỉnh" },
+        { en: "administrate", vi: "quản lý, điều hành" },
+        { en: "advocate", vi: "ủng hộ, bào chữa" },
+        { en: "affect", vi: "ảnh hưởng" },
+        { en: "aggregate", vi: "tổng số, gộp lại" },
+        { en: "allocate", vi: "phân bổ" },
+        { en: "alter", vi: "thay đổi" },
+        { en: "alternative", vi: "sự thay thế" },
+        { en: "ambiguous", vi: "mơ hồ, nhập nhằng" },
+        { en: "amend", vi: "sửa đổi, cải thiện" },
+        { en: "analogy", vi: "sự tương tự" },
+        { en: "analyze", vi: "phân tích" },
+        { en: "annual", vi: "hàng năm" },
+        { en: "anticipate", vi: "dự đoán, lường trước" },
+        { en: "apparent", vi: "rõ ràng" },
+        { en: "appreciate", vi: "trân trọng, đánh giá cao" },
+        { en: "approach", vi: "tiếp cận" },
+        { en: "appropriate", vi: "thích hợp" },
+        { en: "approximate", vi: "xấp xỉ" },
+        { en: "arbitrary", vi: "tùy ý, độc đoán" },
+        { en: "aspect", vi: "khía cạnh" },
+        { en: "assemble", vi: "tập hợp, lắp ráp" },
+        { en: "assess", vi: "đánh giá" },
+        { en: "assign", vi: "phân công" },
+        { en: "assist", vi: "hỗ trợ" },
+        { en: "assume", vi: "giả định, cho rằng" },
+        { en: "assure", vi: "đảm bảo" },
+        { en: "attach", vi: "đính kèm" },
+        { en: "attain", vi: "đạt được" },
+        { en: "attitude", vi: "thái độ" },
+        { en: "attribute", vi: "thuộc tính, quy cho" },
+        { en: "authority", vi: "thẩm quyền" },
+        { en: "automate", vi: "tự động hóa" },
+        { en: "available", vi: "có sẵn" },
+        { en: "aware", vi: "nhận thức" },
+        { en: "behalf", vi: "thay mặt" },
+        { en: "benefit", vi: "lợi ích" },
+        { en: "bias", vi: "thành kiến" },
+        { en: "bond", vi: "liên kết" },
+        { en: "brief", vi: "ngắn gọn" },
+        { en: "bulk", vi: "phần lớn, số lượng lớn" },
+        { en: "capable", vi: "có khả năng" },
+        { en: "capacity", vi: "sức chứa, năng lực" },
+        { en: "category", vi: "hạng mục" },
+        { en: "cease", vi: "ngừng, chấm dứt" },
+        { en: "challenge", vi: "thử thách" },
+        { en: "circumstance", vi: "hoàn cảnh" },
+        { en: "cite", vi: "trích dẫn" },
+        { en: "civil", vi: "dân sự, văn minh" },
+        { en: "clarify", vi: "làm rõ" },
+        { en: "classic", vi: "kinh điển" },
+        { en: "coherent", vi: "mạch lạc" },
+        { en: "coincide", vi: "trùng hợp" },
+        { en: "collapse", vi: "sụp đổ" },
+        { en: "colleague", vi: "đồng nghiệp" },
+        { en: "commence", vi: "bắt đầu" },
+        { en: "commission", vi: "ủy ban, tiền hoa hồng" },
+        { en: "commit", vi: "cam kết, phạm (lỗi)" },
+        { en: "commodity", vi: "hàng hóa" },
+        { en: "communicate", vi: "giao tiếp" },
+        { en: "community", vi: "cộng đồng" },
+        { en: "compensate", vi: "bồi thường" },
+        { en: "compile", vi: "biên soạn" },
+        { en: "complement", vi: "bổ sung" },
+        { en: "complex", vi: "phức tạp" },
+        { en: "component", vi: "thành phần" },
+        { en: "compound", vi: "hợp chất" },
+        { en: "comprehensive", vi: "toàn diện" },
+        { en: "comprise", vi: "bao gồm" },
+        { en: "compute", vi: "tính toán" },
+        { en: "conceive", vi: "nhận thức, tưởng tượng" },
+        { en: "concentrate", vi: "tập trung" },
+        { en: "concept", vi: "khái niệm" },
+        { en: "conclude", vi: "kết luận" },
+        { en: "concurrent", vi: "đồng thời" },
+        { en: "conduct", vi: "tiến hành, hạnh kiểm" },
+        { en: "confer", vi: "bàn bạc, hội ý" },
+        { en: "confine", vi: "giam giữ, hạn chế" },
+        { en: "confirm", vi: "xác nhận" },
+        { en: "conflict", vi: "xung đột" },
+        { en: "conform", vi: "tuân thủ" },
+        { en: "consent", vi: "đồng ý, bằng lòng" },
+        { en: "consequent", vi: "hậu quả" },
+        { en: "considerable", vi: "đáng kể" },
+        { en: "consist", vi: "bao gồm" },
+        { en: "constant", vi: "liên tục, không đổi" },
+        { en: "constitute", vi: "cấu thành" },
+        { en: "constrain", vi: "bắt buộc, kìm hãm" },
+        { en: "construct", vi: "xây dựng" },
+        { en: "consult", vi: "tham khảo, tư vấn" },
+        { en: "consume", vi: "tiêu thụ" },
+        { en: "contact", vi: "liên hệ" },
+        { en: "contemporary", vi: "đương đại" },
+        { en: "context", vi: "ngữ cảnh" },
+        { en: "contract", vi: "hợp đồng, thu nhỏ" },
+        { en: "contradict", vi: "mâu thuẫn" },
+        { en: "contrary", vi: "trái ngược" },
+        { en: "contrast", vi: "sự tương phản" },
+        { en: "contribute", vi: "đóng góp" },
+        { en: "controversy", vi: "sự tranh cãi" },
+        { en: "convene", vi: "triệu tập" },
+        { en: "converse", vi: "trò chuyện, ngược lại" },
+        { en: "convert", vi: "chuyển đổi" },
+        { en: "convince", vi: "thuyết phục" },
+        { en: "cooperate", vi: "hợp tác" },
+        { en: "coordinate", vi: "điều phối" },
+        { en: "core", vi: "cốt lõi" },
+        { en: "corporate", vi: "thuộc đoàn thể, công ty" },
+        { en: "correspond", vi: "tương ứng" },
+        { en: "create", vi: "tạo ra" },
+        { en: "credit", vi: "tín dụng, sự công nhận" },
+        { en: "criteria", vi: "tiêu chí" },
+        { en: "crucial", vi: "chủ yếu, quan trọng" },
+        { en: "culture", vi: "văn hóa" },
+        { en: "currency", vi: "tiền tệ" },
+        { en: "cycle", vi: "chu kỳ" },
+        { en: "data", vi: "dữ liệu" },
+        { en: "debate", vi: "tranh luận" },
+        { en: "decade", vi: "thập kỷ" },
+        { en: "decline", vi: "suy giảm, từ chối" },
+        { en: "deduce", vi: "suy luận" },
+        { en: "define", vi: "định nghĩa" },
+        { en: "definite", vi: "rõ ràng, chắc chắn" },
+        { en: "demonstrate", vi: "chứng minh, minh họa" },
+        { en: "denote", vi: "biểu thị" },
+        { en: "deny", vi: "phủ nhận" },
+        { en: "depress", vi: "làm chán nản, sụt giảm" },
+        { en: "derive", vi: "bắt nguồn từ" },
+        { en: "design", vi: "thiết kế" },
+        { en: "despite", vi: "mặc dù" },
+        { en: "detect", vi: "phát hiện" },
+        { en: "deviate", vi: "lệch hướng" },
+        { en: "device", vi: "thiết bị" },
+        { en: "devote", vi: "cống hiến" },
+        { en: "differentiate", vi: "phân biệt" },
+        { en: "dimension", vi: "kích thước, chiều" },
+        { en: "diminish", vi: "giảm bớt" },
+        { en: "discrete", vi: "riêng biệt" },
+        { en: "discriminate", vi: "phân biệt đối xử" },
+        { en: "displace", vi: "thay thế, dời chỗ" },
+        { en: "display", vi: "hiển thị" },
+        { en: "dispose", vi: "vứt bỏ, sắp xếp" },
+        { en: "dispute", vi: "tranh chấp" },
+	{ en: "abstract", vi: "trừu tượng" },
+        { en: "absurd", vi: "vô lý, ngớ ngẩn" },
+        { en: "accelerate", vi: "thúc đẩy, tăng tốc" },
+        { en: "accessible", vi: "có thể tiếp cận" },
+        { en: "acclaim", vi: "ca ngợi, hoan nghênh" },
+        { en: "accompany", vi: "đồng hành, đi kèm" },
+        { en: "accustomed", vi: "quen thuộc" },
+        { en: "acknowledge", vi: "công nhận, thừa nhận" },
+        { en: "acquisition", vi: "sự mua lại, sự thu nhận" },
+        { en: "acute", vi: "sắc bén, cấp tính" },
+        { en: "adamant", vi: "kiên quyết, cứng rắn" },
+        { en: "adept", vi: "tinh thông, lão luyện" },
+        { en: "adherence", vi: "sự tuân thủ" },
+        { en: "adverse", vi: "bất lợi, có hại" },
+        { en: "affluent", vi: "giàu có, sung túc" },
+        { en: "aggravate", vi: "làm trầm trọng thêm" },
+        { en: "alleviate", vi: "làm nhẹ bớt, giảm bớt" },
+        { en: "allocate", vi: "phân bổ" },
+        { en: "ambiguous", vi: "mơ hồ, nhập nhằng" },
+        { en: "amend", vi: "sửa đổi, cải thiện" },
+        { en: "ample", vi: "dồi dào, phong phú" },
+        { en: "anomaly", vi: "sự bất thường" },
+        { en: "antagonize", vi: "gây thù hằn, phản đối" },
+        { en: "anticipate", vi: "dự đoán, lường trước" },
+        { en: "apathy", vi: "sự thờ ơ, vô cảm" },
+        { en: "apparatus", vi: "thiết bị, máy móc" },
+        { en: "appease", vi: "khuyên giải, xoa dịu" },
+        { en: "arbitrary", vi: "tùy ý, độc đoán" },
+        { en: "archaic", vi: "cổ xưa, lỗi thời" },
+        { en: "articulate", vi: "ăn nói lưu loát" },
+        { en: "ascertain", vi: "xác minh, làm rõ" },
+        { en: "ascribe", vi: "quy cho, gán cho" },
+        { en: "assert", vi: "khẳng định, quả quyết" },
+        { en: "assimilate", vi: "đồng hóa, tiêu hóa" },
+        { en: "astonish", vi: "làm ngạc nhiên" },
+        { en: "astute", vi: "sắc sảo, tinh khôn" },
+        { en: "augment", vi: "gia tăng, tăng cường" },
+        { en: "authentic", vi: "đích thực, xác thực" },
+        { en: "autonomous", vi: "tự trị, độc lập" },
+        { en: "baffle", vi: "làm lúng túng, cản trở" },
+        { en: "barren", vi: "cằn cỗi, khô cằn" },
+        { en: "barrier", vi: "rào cản" },
+        { en: "benevolent", vi: "nhân từ, rộng lượng" },
+        { en: "benign", vi: "lành tính, tốt bụng" },
+        { en: "bewilder", vi: "làm hoang mang" },
+        { en: "biased", vi: "thiên vị" },
+        { en: "bizarre", vi: "kỳ quái, kỳ dị" },
+        { en: "boisterous", vi: "náo nhiệt, ồn ào" },
+        { en: "bolster", vi: "ủng hộ, tăng cường" },
+        { en: "breakthrough", vi: "bước đột phá" },
+        { en: "brevity", vi: "sự ngắn gọn" },
+        { en: "brisk", vi: "nhanh nhẹn, lanh lợi" },
+        { en: "burgeoning", vi: "phát triển nhanh chóng" },
+        { en: "bypass", vi: "bỏ qua, đi vòng" },
+        { en: "calamity", vi: "tai họa, thảm họa" },
+        { en: "caliber", vi: "phẩm chất, năng lực" },
+        { en: "candid", vi: "thật thà, ngay thẳng" },
+        { en: "catalyst", vi: "chất xúc tác" },
+        { en: "catastrophe", vi: "thảm họa" },
+        { en: "cautious", vi: "thận trọng" },
+        { en: "censor", vi: "kiểm duyệt" },
+        { en: "chronic", vi: "mãn tính, kinh niên" },
+        { en: "circulation", vi: "sự lưu thông, tuần hoàn" },
+        { en: "civic", vi: "thuộc công dân, thành phố" },
+        { en: "clarity", vi: "sự rõ ràng" },
+        { en: "cling", vi: "bám chặt, quyến luyến" },
+        { en: "cognitive", vi: "thuộc về nhận thức" },
+        { en: "coherent", vi: "mạch lạc, chặt chẽ" },
+        { en: "cohesive", vi: "gắn kết, dính liền" },
+        { en: "coincide", vi: "trùng hợp, xảy ra đồng thời" },
+        { en: "collaborate", vi: "hợp tác" },
+        { en: "commence", vi: "bắt đầu, khởi đầu" },
+        { en: "commute", vi: "đi lại thường xuyên" },
+        { en: "compel", vi: "bắt buộc, ép buộc" },
+        { en: "compensate", vi: "đền bù, bồi thường" },
+        { en: "competent", vi: "có năng lực, thành thạo" },
+        { en: "compile", vi: "biên soạn, tập hợp" },
+        { en: "complacent", vi: "tự mãn" },
+        { en: "complement", vi: "bổ sung, làm hoàn thiện" },
+        { en: "comply", vi: "tuân thủ, đồng ý" },
+        { en: "comprehend", vi: "hiểu, lĩnh hội" },
+        { en: "comprehensive", vi: "toàn diện, bao quát" },
+        { en: "comprise", vi: "bao gồm, gồm có" },
+        { en: "conceal", vi: "che giấu, giấu giếm" },
+        { en: "concede", vi: "công nhận, nhượng bộ" },
+        { en: "conceive", vi: "nhận thức, tưởng tượng" },
+        { en: "conclusive", vi: "mang tính thuyết phục, xác đáng" },
+        { en: "concur", vi: "đồng tình, nhất trí" },
+        { en: "condemn", vi: "lên án, kết án" },
+        { en: "condense", vi: "cô đặc, súc tích" },
+        { en: "confine", vi: "giam giữ, hạn chế" },
+        { en: "consensus", vi: "sự đồng thuận" },
+        { en: "conservative", vi: "bảo thủ, thận trọng" },
+        { en: "conserve", vi: "bảo tồn, giữ gìn" },
+        { en: "considerable", vi: "đáng kể, to lớn" },
+        { en: "console", vi: "an ủi, dỗ dành" },
+        { en: "conspicuous", vi: "dễ thấy, nổi bật" },
+        { en: "constrain", vi: "bắt ép, kiềm chế" },
+        { en: "contemplate", vi: "suy ngẫm, cân nhắc" },
+        { en: "contemporary", vi: "đương thời, hiện đại" },
+        { en: "contend", vi: "đấu tranh, tranh luận" },
+        { en: "contradict", vi: "mâu thuẫn, trái với" },
+        { en: "controversial", vi: "gây tranh cãi" },
+        { en: "convene", vi: "triệu tập, tụ họp" },
+        { en: "conventional", vi: "thông thường, truyền thống" },
+        { en: "converge", vi: "hội tụ, đồng quy" },
+        { en: "convey", vi: "truyền đạt, vận chuyển" },
+        { en: "conviction", vi: "sức thuyết phục, sự kết án" },
+        { en: "correlate", vi: "tương quan, liên quan" },
+        { en: "corroborate", vi: "làm chứng, chứng thực" },
+        { en: "crucial", vi: "quan trọng, cốt yếu" },
+        { en: "culmination", vi: "đỉnh cao, cực điểm" },
+        { en: "cultivate", vi: "trau dồi, canh tác" },
+        { en: "cumbersome", vi: "cồng kềnh, vướng víu" },
+        { en: "curriculum", vi: "chương trình giảng dạy" },
+        { en: "cynical", vi: "hoài nghi, yếm thế" },
+        { en: "dearth", vi: "sự khan hiếm, thiếu hụt" },
+        { en: "debris", vi: "mảnh vỡ, đống đổ nát" },
+        { en: "deceive", vi: "lừa gạt, lừa dối" },
+        { en: "deduce", vi: "suy luận, suy diễn" },
+        { en: "deduct", vi: "khấu trừ, trừ đi" },
+        { en: "defer", vi: "trì hoãn, hoãn lại" },
+        { en: "deficiency", vi: "sự thiếu hụt, khiếm khuyết" },
+        { en: "deficit", vi: "sự thâm hụt" },
+        { en: "definitive", vi: "cuối cùng, dứt khoát" },
+        { en: "degrade", vi: "làm suy thoái, giáng chức" },
+        { en: "deleterious", vi: "có hại, độc ác" },
+        { en: "deliberate", vi: "có chủ ý, thận trọng" },
+        { en: "delicate", vi: "mong manh, tinh tế" },
+        { en: "depict", vi: "miêu tả, phác họa" },
+        { en: "deplete", vi: "làm suy yếu, cạn kiệt" },
+        { en: "deplore", vi: "phàn nàn, ân hận" },
+        { en: "derive", vi: "bắt nguồn từ, nhận được từ" },
+        { en: "descend", vi: "đi xuống, bắt nguồn từ" },
+        { en: "desolate", vi: "hoang vắng, tiêu điều" },
+        { en: "despise", vi: "khinh thường, coi khinh" },
+        { en: "deter", vi: "ngăn chặn, cản trở" },
+        { en: "detrimental", vi: "có hại, bất lợi" },
+        { en: "devastate", vi: "tàn phá, phá hủy" },
+        { en: "deviate", vi: "lệch hướng, sai lệch" },
+        { en: "devise", vi: "phát minh, nghĩ ra" },
+        { en: "devoid", vi: "trống rỗng, hoàn toàn không có" },
+        { en: "dichotomy", vi: "sự phân đôi, rẽ nhánh" },
+        { en: "differentiate", vi: "phân biệt" },
+        { en: "diffuse", vi: "khuếch tán, lan truyền" },
+        { en: "dilemma", vi: "tình thế tiến thoái lưỡng nan" },
+        { en: "diligence", vi: "sự siêng năng, chuyên cần" },
+        { en: "dilute", vi: "pha loãng, làm giảm bớt" },
+        { en: "diminish", vi: "giảm bớt, thu nhỏ" },
+        { en: "discern", vi: "nhận thức, phân biệt" },
+        { en: "discrepancy", vi: "sự khác biệt, không nhất quán" },
+        { en: "discrete", vi: "rời rạc, riêng biệt" },
+        { en: "disdain", vi: "sự khinh bỉ, coi thường" },
+        { en: "disillusion", vi: "làm vỡ mộng, tỉnh ngộ" },
+        { en: "dismantle", vi: "tháo dỡ, dỡ bỏ" },
+        { en: "disparage", vi: "gièm pha, chê bai" },
+        { en: "disparate", vi: "khác hẳn nhau, tạp nham" },
+        { en: "disparity", vi: "sự chênh lệch, không bình đẳng" },
+        { en: "disperse", vi: "phân tán, giải tán" },
+        { en: "displace", vi: "chiếm chỗ, thay thế" },
+        { en: "disposition", vi: "khuynh hướng, tâm tính" },
+        { en: "disproportionate", vi: "không cân xứng" },
+        { en: "disrupt", vi: "làm gián đoạn, phá vỡ" },
+        { en: "disseminate", vi: "gieo rắc, phổ biến" },
+        { en: "dissent", vi: "sự bất đồng quan điểm" },
+        { en: "dissipate", vi: "xua tan, phung phí" },
+        { en: "distort", vi: "bóp méo, xuyên tạc" },
+        { en: "distract", vi: "làm sao lãng" },
+        { en: "diverge", vi: "phân nhánh, rẽ ra" },
+        { en: "diverse", vi: "đa dạng, phong phú" },
+        { en: "divert", vi: "làm chuyển hướng" },
+        { en: "divine", vi: "thần thánh, thiêng liêng" },
+        { en: "dominant", vi: "thống trị, áp đảo" },
+        { en: "dormant", vi: "ngủ đông, tiềm tàng" },
+        { en: "drastic", vi: "mạnh mẽ, quyết liệt" },
+        { en: "dubious", vi: "đáng ngờ, mơ hồ" },
+        { en: "duplicate", vi: "sao chép, nhân bản" },
+        { en: "durable", vi: "bền bỉ, lâu bền" },
+        { en: "dwindle", vi: "suy yếu, co lại" },
+        { en: "eccentric", vi: "kỳ lạ, lập dị" },
+        { en: "eclectic", vi: "chiết trung, đa dạng" },
+        { en: "eclipse", vi: "che khuất, làm lu mờ" },
+        { en: "ecology", vi: "sinh thái học" },
+        { en: "ecstatic", vi: "ngây ngất, vô cùng hạnh phúc" },
+        { en: "edible", vi: "có thể ăn được" },
+        { en: "efface", vi: "xóa bỏ, làm lu mờ" },
+        { en: "efficacy", vi: "tính hiệu quả, công hiệu" },
+        { en: "elaborate", vi: "tỉ mỉ, phức tạp" },
+        { en: "elevate", vi: "nâng cao, đưa lên" },
+        { en: "elicit", vi: "gợi ra, khơi ra" },
+        { en: "eligible", vi: "đủ tư cách, thích hợp" },
+        { en: "eliminate", vi: "loại trừ, loại bỏ" },
+        { en: "elite", vi: "ưu tú, tinh hoa" },
+        { en: "eloquent", vi: "có khả năng hùng biện" },
+        { en: "elude", vi: "lẩn tránh, trốn tránh" },
+        { en: "elusive", vi: "khó nắm bắt, khó hiểu" },
+        { en: "emancipate", vi: "giải phóng, buông tha" },
+        { en: "embark", vi: "lên tàu, bắt đầu" },
+        { en: "embed", vi: "nhúng vào, khắc sâu" },
+        { en: "embody", vi: "hiện thân, bao gồm" },
+	{ en: "emerge", vi: "nổi lên, xuất hiện" },
+        { en: "eminent", vi: "xuất sắc, lỗi lạc" },
+        { en: "emit", vi: "phát ra, tỏa ra" },
+        { en: "empirical", vi: "dựa trên kinh nghiệm, thực tiễn" },
+        { en: "emulate", vi: "thi đua, bắt chước" },
+        { en: "encompass", vi: "bao gồm, bao quanh" },
+        { en: "encounter", vi: "chạm trán, bắt gặp" },
+        { en: "endeavor", vi: "sự cố gắng, nỗ lực" },
+        { en: "endorse", vi: "tán thành, ủng hộ" },
+        { en: "endow", vi: "ban tặng, phú cho" },
+        { en: "endure", vi: "chịu đựng, tồn tại" },
+        { en: "enhance", vi: "nâng cao, tăng cường" },
+        { en: "enigma", vi: "điều bí ẩn" },
+        { en: "enlighten", vi: "khai sáng, làm sáng tỏ" },
+        { en: "ensue", vi: "xảy ra sau đó, sinh ra từ" },
+        { en: "entail", vi: "đòi hỏi, kéo theo" },
+        { en: "enthusiasm", vi: "sự nhiệt tình, đam mê" },
+        { en: "entice", vi: "dụ dỗ, lôi kéo" },
+        { en: "entity", vi: "thực thể, sự tồn tại" },
+        { en: "entrepreneur", vi: "doanh nhân" },
+        { en: "enumerate", vi: "liệt kê, đếm" },
+        { en: "envisage", vi: "dự tính, vạch ra" },
+        { en: "equitable", vi: "công bằng, vô tư" },
+        { en: "equivocal", vi: "mập mờ, đáng ngờ" },
+        { en: "eradicate", vi: "tiêu diệt, nhổ rễ" },
+        { en: "erratic", vi: "thất thường, không đều" },
+        { en: "erroneous", vi: "sai lầm, sai sót" },
+        { en: "escalate", vi: "leo thang, tăng lên" },
+        { en: "essence", vi: "bản chất, cốt lõi" },
+        { en: "essential", vi: "cần thiết, thiết yếu" },
+        { en: "establish", vi: "thành lập, thiết lập" },
+        { en: "esteem", vi: "sự tôn trọng, kính mến" },
+        { en: "ethical", vi: "thuộc đạo đức, luân lý" },
+        { en: "evaluate", vi: "đánh giá, định giá" },
+        { en: "evade", vi: "lẩn tránh, trốn tránh" },
+        { en: "evaporate", vi: "bay hơi, tan biến" },
+        { en: "evoke", vi: "gợi lên, nhắc nhở" },
+        { en: "evolve", vi: "tiến hóa, phát triển" },
+        { en: "exacerbate", vi: "làm trầm trọng thêm" },
+        { en: "exaggerate", vi: "phóng đại, thổi phồng" },
+        { en: "exceed", vi: "vượt quá, phóng đại" },
+        { en: "exceptional", vi: "khác thường, xuất chúng" },
+        { en: "excerpt", vi: "đoạn trích" },
+        { en: "exclusive", vi: "độc quyền, riêng biệt" },
+        { en: "exempt", vi: "được miễn trừ" },
+        { en: "exhaust", vi: "làm cạn kiệt, làm mệt lử" },
+        { en: "exhibit", vi: "triển lãm, trưng bày" },
+        { en: "exotic", vi: "ngoại lai, kỳ lạ" },
+        { en: "expand", vi: "mở rộng, phát triển" },
+        { en: "expedite", vi: "xúc tiến, làm nhanh" },
+        { en: "expenditure", vi: "sự chi tiêu, kinh phí" },
+        { en: "expertise", vi: "chuyên môn, sự thành thạo" },
+        { en: "explicit", vi: "rõ ràng, dứt khoát" },
+        { en: "exploit", vi: "khai thác, bóc lột" },
+        { en: "extensive", vi: "rộng rãi, bao quát" },
+	{ en: "fabricate", vi: "bịa đặt, chế tạo" },
+        { en: "facilitate", vi: "tạo điều kiện dễ dàng" },
+        { en: "faction", vi: "bè phái, nhóm nhỏ" },
+        { en: "fallacy", vi: "ngụy biện, sai lầm" },
+        { en: "fathom", vi: "thấu hiểu, đo độ sâu" },
+        { en: "feasible", vi: "khả thi, có thể làm được" },
+        { en: "feeble", vi: "yếu ớt, nhu nhược" },
+        { en: "fertile", vi: "màu mỡ, phì nhiêu" },
+        { en: "fictitious", vi: "hư cấu, giả mạo" },
+        { en: "fidelity", vi: "lòng trung thành, sự chung thủy" },
+        { en: "finite", vi: "có hạn, có chừng mực" },
+        { en: "flaw", vi: "thiếu sót, vết nứt" },
+        { en: "fleeting", vi: "thoáng qua, lướt qua" },
+        { en: "fluctuate", vi: "dao động, lên xuống" },
+        { en: "forbid", vi: "ngăn cấm" },
+        { en: "forecast", vi: "dự báo, dự đoán" },
+        { en: "foresee", vi: "nhìn trước, dự tính trước" },
+        { en: "forge", vi: "rèn, giả mạo, tạo dựng" },
+        { en: "formidable", vi: "đáng gờm, dữ dội" },
+        { en: "foster", vi: "nuôi dưỡng, thúc đẩy" },
+        { en: "fragile", vi: "mỏng manh, dễ vỡ" },
+        { en: "fragment", vi: "mảnh vỡ, phân mảnh" },
+        { en: "fraud", vi: "sự gian lận, lừa gạt" },
+        { en: "frivolous", vi: "phù phiếm, nhẹ dạ" },
+        { en: "frugal", vi: "tiết kiệm, thanh đạm" },
+        { en: "fundamental", vi: "cơ bản, trọng yếu" },
+        { en: "futile", vi: "vô ích, không hiệu quả" },
+        { en: "generate", vi: "tạo ra, phát sinh" },
+        { en: "genuine", vi: "thành thật, chính hãng" },
+        { en: "glorify", vi: "tuyên dương, ca ngợi" },
+        { en: "grasp", vi: "nắm bắt, thấu hiểu" },
+        { en: "gratitude", vi: "lòng biết ơn" },
+        { en: "gregarious", vi: "thích giao du, sống thành đàn" },
+        { en: "grievance", vi: "lời phàn nàn, nỗi oan khúc" },
+        { en: "gullible", vi: "nhẹ dạ, cả tin" },
+        { en: "habitat", vi: "môi trường sống" },
+        { en: "hamper", vi: "cản trở, gây vướng víu" },
+        { en: "haphazard", vi: "bừa bãi, lung tung" },
+        { en: "harness", vi: "khai thác, tận dụng" },
+        { en: "harsh", vi: "khắc nghiệt, thô ráp" },
+        { en: "hasten", vi: "thúc giục, đẩy nhanh" },
+        { en: "hazard", vi: "mối nguy hiểm, rủi ro" },
+        { en: "heighten", vi: "tăng cường, làm cao thêm" },
+        { en: "hinder", vi: "cản trở, kìm hãm" },
+        { en: "homogeneous", vi: "đồng nhất, đồng đều" },
+        { en: "hostile", vi: "thù địch, chống đối" },
+        { en: "hypocrisy", vi: "đạo đức giả, sự thói đạo đức giả" },
+        { en: "hypothesis", vi: "giả thuyết" },
+        { en: "identical", vi: "giống hệt nhau" },
+        { en: "ideology", vi: "hệ tư tưởng" },
+        { en: "ignite", vi: "bốc cháy, kích động" },
+        { en: "illicit", vi: "bất hợp pháp, vụng trộm" },
+        { en: "illuminate", vi: "chiếu sáng, làm sáng tỏ" },
+        { en: "illustrate", vi: "minh họa, làm rõ ý" },
+        { en: "immerse", vi: "đắm chìm, ngâm" },
+        { en: "imminent", vi: "sắp xảy ra, kề cận" },
+        { en: "immune", vi: "miễn dịch, được miễn" },
+        { en: "impair", vi: "làm suy yếu, làm hỏng" },
+        { en: "impartial", vi: "công bằng, vô tư" },
+        { en: "implement", vi: "thi hành, thực hiện" },
+        { en: "implicate", vi: "lôi kéo vào, ngụ ý" },
+        { en: "implicit", vi: "ngầm hiểu, ẩn ý" },
+        { en: "imply", vi: "ngụ ý, hàm ý" },
+        { en: "impose", vi: "áp đặt, đánh thuế" },
+        { en: "impoverish", vi: "làm bần cùng hóa" },
+        { en: "impromptu", vi: "ứng khẩu, không chuẩn bị trước" },
+        { en: "incentive", vi: "sự khích lệ, phần thưởng" },
+        { en: "incidence", vi: "tỷ lệ mắc phải, sự cố" },
+        { en: "incline", vi: "có khuynh hướng, độ nghiêng" },
+        { en: "incorporate", vi: "kết hợp, sáp nhập" },
+        { en: "incur", vi: "gánh chịu, gánh lấy (hậu quả)" },
+        { en: "indifferent", vi: "thờ ơ, lãnh đạm" },
+        { en: "indigenous", vi: "bản địa, thổ cư" },
+        { en: "indispensable", vi: "tuyệt đối cần thiết, không thể thiếu" },
+        { en: "induce", vi: "xui khiến, gây ra" },
+        { en: "inevitable", vi: "không thể tránh khỏi" },
+        { en: "infamous", vi: "khét tiếng, tai tiếng" },
+        { en: "infer", vi: "suy luận, suy ra" },
+        { en: "infinite", vi: "vô tận, vô hạn" },
+        { en: "infrastructure", vi: "cơ sở hạ tầng" },
+        { en: "infringe", vi: "vi phạm, xâm phạm" },
+        { en: "ingenious", vi: "khéo léo, tài tình" },
+        { en: "inherent", vi: "vốn có, cố hữu" },
+        { en: "inhibit", vi: "ngăn chặn, kiềm chế" },
+        { en: "initiate", vi: "khởi xướng, bắt đầu" },
+        { en: "innate", vi: "bẩm sinh, thiên phú" },
+        { en: "innovate", vi: "đổi mới, cách tân" },
+        { en: "inquisitive", vi: "tò mò, ham học hỏi" },
+        { en: "insight", vi: "sự hiểu thấu, cái nhìn sâu sắc" },
+        { en: "insignificant", vi: "tầm thường, không quan trọng" },
+        { en: "insinuate", vi: "nói bóng gió, ám chỉ" },
+        { en: "inspect", vi: "thanh tra, kiểm tra kỹ" },
+        { en: "instance", vi: "ví dụ, trường hợp" },
+        { en: "instigate", vi: "xúi giục, kích động" },
+        { en: "instill", vi: "truyền dẫn, làm thấm nhuần" },
+        { en: "institute", vi: "học viện, thể chế" },
+        { en: "intact", vi: "nguyên vẹn, không bị tổn hại" },
+        { en: "integral", vi: "thiết yếu, không thể thiếu" },
+        { en: "integrate", vi: "hội nhập, tích hợp" },
+        { en: "integrity", vi: "tính chính trực, sự toàn vẹn" },
+        { en: "intellectual", vi: "thuộc trí tuệ, người trí thức" },
+        { en: "intense", vi: "mãnh liệt, dữ dội" },
+        { en: "interact", vi: "tương tác, ảnh hưởng lẫn nhau" },
+        { en: "interfere", vi: "can thiệp, cản trở" },
+        { en: "interpret", vi: "giải thích, phiên dịch" },
+        { en: "intervene", vi: "xen vào, can thiệp để giúp đỡ" },
+        { en: "intimate", vi: "thân mật, sâu sắc" },
+        { en: "intimidate", vi: "đe dọa, dọa dẫm" },
+        { en: "intricate", vi: "rắc rối, phức tạp" },
+        { en: "intrigue", vi: "hấp dẫn, gợi trí tò mò, âm mưu" },
+        { en: "intrinsic", vi: "thuộc bản chất, thực chất" },
+        { en: "intuition", vi: "trực giác, sự nhận biết qua trực giác" },
+        { en: "inundate", vi: "làm ngập lụt, tràn ngập" },
+        { en: "invalid", vi: "không hợp lệ, tàn phế" },
+        { en: "invariably", vi: "luôn luôn, lúc nào cũng vậy" },
+        { en: "investigate", vi: "điều tra, nghiên cứu" },
+        { en: "invoke", vi: "cầu khẩn, viện dẫn (luật pháp)" },
+        { en: "irate", vi: "nổi giận, giận dữ" },
+        { en: "ironic", vi: "mỉa mai, trớ trêu" },
+        { en: "irrational", vi: "phi lý, không hợp lý" },
+        { en: "irrelevant", vi: "không liên quan, không thích đáng" },
+        { en: "isolate", vi: "cô lập, cách ly" },
+        { en: "jeopardize", vi: "gây nguy hiểm, đe dọa" },
+        { en: "judicial", vi: "thuộc tòa án, tư pháp" },
+        { en: "justify", vi: "biện minh, bào chữa" },
+        { en: "kinship", vi: "mối quan hệ họ hàng, sự giống nhau" },
+        { en: "knowledgeable", vi: "am hiểu, có kiến thức sâu rộng" },
+        { en: "laborious", vi: "cần cù, khó nhọc" },
+        { en: "latent", vi: "tiềm ẩn, chớm nở" },
+        { en: "legitimate", vi: "hợp pháp, chính đáng" },
+        { en: "lenient", vi: "khoan dung, nhân hậu" },
+        { en: "lethal", vi: "gây chết người, nguy hiểm" },
+        { en: "liable", vi: "có trách nhiệm pháp lý, có khả năng bị" },
+        { en: "linger", vi: "nấn ná, chần chừ, vương vấn" },
+        { en: "lucrative", vi: "sinh lợi, béo bở" },
+        { en: "luminous", vi: "sáng chói, minh bạch" },
+	{ en: "magnitude", vi: "tầm vóc, độ lớn" },
+        { en: "maintain", vi: "duy trì, bảo trì" },
+        { en: "malicious", vi: "hiểm độc, có ác ý" },
+        { en: "mandatory", vi: "bắt buộc" },
+        { en: "manifest", vi: "biểu hiện, rõ ràng" },
+        { en: "manipulate", vi: "thao túng, điều khiển" },
+        { en: "marginal", vi: "ở mép, không đáng kể" },
+        { en: "mediate", vi: "hòa giải, làm trung gian" },
+        { en: "mediocre", vi: "tầm thường, xoàng xĩnh" },
+        { en: "melancholy", vi: "u sầu, sầu muộn" },
+        { en: "merge", vi: "sáp nhập, hợp nhất" },
+        { en: "meticulous", vi: "tỉ mỉ, quá kỹ càng" },
+        { en: "migrate", vi: "di cư" },
+        { en: "mimic", vi: "bắt chước, giả mạo" },
+        { en: "minimize", vi: "giảm thiểu, thu nhỏ hết mức" },
+        { en: "mitigate", vi: "giảm nhẹ, làm dịu bớt" },
+        { en: "modify", vi: "sửa đổi, thay đổi" },
+        { en: "momentous", vi: "quan trọng, trọng đại" },
+        { en: "monopoly", vi: "sự độc quyền" },
+        { en: "mundane", vi: "trần tục, nhạt nhẽo, vô vị" },
+        { en: "mutual", vi: "lẫn nhau, qua lại" },
+        { en: "naive", vi: "ngây thơ, chất phác" },
+        { en: "narrative", vi: "bài tường thuật, chuyện kể" },
+        { en: "negligible", vi: "không đáng kể, có thể bỏ qua" },
+        { en: "negotiate", vi: "đàm phán, thương lượng" },
+        { en: "nocturnal", vi: "hoạt động về đêm" },
+        { en: "nominal", vi: "danh nghĩa, rất nhỏ" },
+        { en: "nostalgia", vi: "nỗi nhớ nhà, hoài niệm" },
+        { en: "notable", vi: "đáng chú ý, có tiếng" },
+        { en: "notion", vi: "khái niệm, quan điểm" },
+        { en: "notorious", vi: "khét tiếng, có tiếng xấu" },
+        { en: "novel", vi: "mới lạ, khác thường, tiểu thuyết" },
+        { en: "nullify", vi: "hủy bỏ, làm vô hiệu" },
+        { en: "numerous", vi: "đông đảo, vô số" },
+        { en: "objective", vi: "khách quan, mục tiêu" },
+        { en: "obliterate", vi: "xóa sạch, phá hủy hoàn toàn" },
+        { en: "obscure", vi: "tối tăm, mờ mịt, che khuất" },
+        { en: "obsolete", vi: "cũ kỹ, lỗi thời" },
+        { en: "obstacle", vi: "chướng ngại vật, trở ngại" },
+        { en: "obstinate", vi: "bướng bỉnh, ngoan cố" },
+        { en: "obtain", vi: "đạt được, thu được" },
+        { en: "obvious", vi: "rõ ràng, rành mạch" },
+        { en: "occupy", vi: "chiếm giữ, chiếm đóng" },
+        { en: "occur", vi: "xảy ra, xuất hiện" },
+        { en: "offset", vi: "bù đắp, đền bù" },
+        { en: "omit", vi: "bỏ sót, lờ đi" },
+        { en: "opaque", vi: "mờ đục, không trong suốt" },
+        { en: "opponent", vi: "đối thủ, kẻ thù" },
+        { en: "oppress", vi: "đàn áp, áp bức" },
+        { en: "optimal", vi: "tối ưu, tốt nhất" },
+        { en: "optimistic", vi: "lạc quan" },
+        { en: "orbit", vi: "quỹ đạo" },
+        { en: "origin", vi: "nguồn gốc, cội nguồn" },
+        { en: "orthodox", vi: "chính thống" },
+        { en: "outbreak", vi: "sự bùng phát" },
+        { en: "outcome", vi: "kết quả, hậu quả" },
+        { en: "outlook", vi: "cách nhìn, quan điểm" },
+        { en: "outnumber", vi: "đông hơn, vượt trội về số lượng" },
+        { en: "outrage", vi: "sự phẫn nộ, sự tàn bạo" },
+        { en: "outstrip", vi: "vượt qua, bỏ xa" },
+        { en: "overall", vi: "toàn diện, tổng thể" },
+        { en: "overlap", vi: "chồng chéo, lấp lên nhau" },
+        { en: "overlook", vi: "bỏ qua, lờ đi" },
+        { en: "overwhelm", vi: "tràn ngập, áp đảo" },
+        { en: "pacify", vi: "bình định, dập tắt" },
+        { en: "paradigm", vi: "mô hình, hệ nhận thức" },
+        { en: "paradox", vi: "nghịch lý" },
+        { en: "parallel", vi: "song song, tương đồng" },
+        { en: "parameter", vi: "thông số, giới hạn" },
+        { en: "paramount", vi: "tối cao, quan trọng nhất" },
+        { en: "paraphrase", vi: "diễn giải, nói vòng" },
+        { en: "parasite", vi: "ký sinh trùng, kẻ ăn bám" },
+        { en: "partial", vi: "một phần, thiên vị" },
+        { en: "participate", vi: "tham gia, góp mặt" },
+        { en: "particle", vi: "hạt, phần nhỏ" },
+        { en: "passive", vi: "thụ động, cam chịu" },
+        { en: "pathetic", vi: "đáng thương, thảm hại" },
+        { en: "patriot", vi: "người yêu nước" },
+        { en: "patron", vi: "người bảo trợ, khách quen" },
+        { en: "peak", vi: "đỉnh cao, chóp" },
+        { en: "peculiar", vi: "kỳ lạ, khác thường" },
+        { en: "pedagogy", vi: "khoa sư phạm, phương pháp giảng dạy" },
+        { en: "peer", vi: "người cùng địa vị, đồng lứa" },
+        { en: "penalty", vi: "hình phạt, tiền phạt" },
+        { en: "penetrate", vi: "thâm nhập, xuyên qua" },
+        { en: "perceive", vi: "nhận thức, lĩnh hội" },
+        { en: "perception", vi: "sự nhận thức, tri giác" },
+        { en: "permanent", vi: "vĩnh cửu, lâu dài" },
+        { en: "permeate", vi: "thấm vào, lan tỏa" },
+        { en: "persist", vi: "kiên trì, cố chấp" },
+        { en: "perspective", vi: "góc nhìn, quan điểm" },
+        { en: "pertain", vi: "thuộc về, liên quan đến" },
+        { en: "pertinent", vi: "thích đáng, đúng chỗ" },
+        { en: "pervasive", vi: "tỏa khắp, tràn lan" },
+        { en: "pessimistic", vi: "bi quan" },
+        { en: "petition", vi: "đơn kiến nghị, thỉnh cầu" },
+        { en: "phenomenon", vi: "hiện tượng" },
+        { en: "philosophy", vi: "triết học, triết lý" },
+        { en: "pivotal", vi: "then chốt, nòng cốt" },
+        { en: "placid", vi: "bình yên, điềm tĩnh" },
+        { en: "plague", vi: "bệnh dịch, tai họa" },
+        { en: "plausible", vi: "hợp lý, đáng tin" },
+        { en: "plea", vi: "lời bào chữa, lời cầu xin" },
+        { en: "pledge", vi: "cầm cố, cam kết" },
+        { en: "plummet", vi: "lao dốc, rớt thê thảm" },
+        { en: "plunge", vi: "lao xuống, chìm ngập" },
+        { en: "polarize", vi: "phân cực, chia rẽ" },
+        { en: "ponder", vi: "suy nghĩ, cân nhắc" },
+        { en: "portray", vi: "khắc họa, miêu tả" },
+        { en: "potent", vi: "có hiệu lực, hùng mạnh" },
+        { en: "potential", vi: "tiềm năng" },
+        { en: "pragmatic", vi: "thực tế, thực dụng" },
+        { en: "precede", vi: "đến trước, đi trước" },
+        { en: "precedent", vi: "tiền lệ" },
+        { en: "precise", vi: "chính xác, rõ ràng" },
+        { en: "preclude", vi: "ngăn ngừa, loại trừ" },
+        { en: "predator", vi: "động vật ăn thịt, kẻ trục lợi" },
+        { en: "predecessor", vi: "người tiền nhiệm" },
+        { en: "predict", vi: "dự đoán" },
+        { en: "predominant", vi: "chiếm ưu thế, nổi bật" },
+        { en: "preliminary", vi: "sơ bộ, mở đầu" },
+        { en: "premature", vi: "non nớt, sớm" },
+        { en: "premise", vi: "tiền đề, cơ sở" },
+        { en: "premium", vi: "phần thưởng, cao cấp" },
+        { en: "prescribe", vi: "kê đơn, quy định" },
+        { en: "preserve", vi: "bảo quản, giữ gìn" },
+        { en: "prestige", vi: "uy tín, thanh thế" },
+        { en: "presume", vi: "đoán chừng, giả định" },
+        { en: "prevail", vi: "thắng thế, thịnh hành" },
+        { en: "prevalent", vi: "phổ biến, thịnh hành" },
+        { en: "previous", vi: "trước, ưu tiên" },
+        { en: "prey", vi: "con mồi, nạn nhân" },
+        { en: "primitive", vi: "nguyên thủy, ban sơ" },
+        { en: "principal", vi: "chính, chủ yếu, hiệu trưởng" },
+        { en: "principle", vi: "nguyên lý, nguyên tắc" },
+        { en: "prior", vi: "trước, ưu tiên" },
+        { en: "priority", vi: "sự ưu tiên" },
+        { en: "probe", vi: "thăm dò, điều tra" },
+        { en: "procedure", vi: "thủ tục, quy trình" },
+        { en: "proceed", vi: "tiến hành, tiếp tục" },
+        { en: "proclaim", vi: "công bố, tuyên bố" },
+        { en: "procure", vi: "kiếm được, thu được" },
+        { en: "profound", vi: "sâu sắc, uyên thâm" },
+        { en: "progress", vi: "tiến bộ, phát triển" },
+        { en: "prohibit", vi: "cấm đoán, ngăn cấm" },
+        { en: "project", vi: "dự án, phóng ra" },
+        { en: "prolific", vi: "sản xuất nhiều, sinh sản nhiều" },
+        { en: "prolong", vi: "kéo dài, gia hạn" },
+        { en: "prominent", vi: "xuất chúng, nổi bật" },
+        { en: "promote", vi: "thúc đẩy, thăng chức" },
+        { en: "prompt", vi: "nhanh chóng, thúc giục" },
+        { en: "prone", vi: "có khuynh hướng, dễ bị" },
+        { en: "propagate", vi: "nhân giống, tuyên truyền" },
+        { en: "propel", vi: "đẩy đi, thúc đẩy" },
+        { en: "proportion", vi: "tỷ lệ, phần" },
+        { en: "propose", vi: "đề xuất, cầu hôn" },
+        { en: "prospect", vi: "triển vọng, viễn cảnh" },
+        { en: "prosper", vi: "thịnh vượng, phát đạt" },
+        { en: "protest", vi: "phản đối, kháng nghị" },
+        { en: "provoke", vi: "khiêu khích, chọc tức" },
+        { en: "proximity", vi: "sự lân cận, sự gần gũi" },
+        { en: "prudent", vi: "thận trọng, khôn ngoan" },
+        { en: "psychology", vi: "tâm lý học" },
+        { en: "publish", vi: "xuất bản, công bố" },
+        { en: "punctual", vi: "đúng giờ" },
+        { en: "purchase", vi: "mua sắm, tậu" },
+        { en: "purify", vi: "thanh lọc, làm sạch" },
+        { en: "pursue", vi: "theo đuổi, đeo đuổi" },
+        { en: "puzzle", vi: "câu đố, làm bối rối" },
+        { en: "qualify", vi: "đủ tiêu chuẩn, làm cho có tư cách" },
+        { en: "quantify", vi: "định lượng, xác định số lượng" },
+        { en: "quench", vi: "giải khát, dập tắt" },
+        { en: "query", vi: "câu hỏi, thắc mắc" },
+	{ en: "radiant", vi: "rạng rỡ, sáng chói" },
+        { en: "radical", vi: "căn bản, triệt để" },
+        { en: "ramification", vi: "sự phân nhánh, hậu quả" },
+        { en: "ratify", vi: "phê chuẩn, thông qua" },
+        { en: "rational", vi: "có lý trí, hợp lý" },
+        { en: "ravage", vi: "tàn phá, cướp bóc" },
+        { en: "reap", vi: "gặt hái, thu hoạch" },
+        { en: "recede", vi: "rút lui, sụt giảm" },
+        { en: "reciprocal", vi: "tương hỗ, qua lại" },
+        { en: "reckless", vi: "thiếu thận trọng, liều lĩnh" },
+        { en: "reconcile", vi: "hòa giải, làm cho hòa hợp" },
+        { en: "rectify", vi: "chữa lại, sửa cho đúng" },
+        { en: "recur", vi: "tái diễn, lặp lại" },
+        { en: "redundant", vi: "dư thừa, rườm rà" },
+        { en: "refine", vi: "tinh chế, trau chuốt" },
+        { en: "refute", vi: "bác bỏ, bẻ lại" },
+        { en: "regime", vi: "chế độ, thể chế" },
+        { en: "regulate", vi: "điều chỉnh, quy định" },
+        { en: "reinforce", vi: "tăng cường, củng cố" },
+        { en: "reiterate", vi: "nhắc lại, lặp lại" },
+        { en: "rejuvenate", vi: "làm trẻ lại, phục hồi" },
+        { en: "relentless", vi: "không ngừng nghỉ, tàn nhẫn" },
+        { en: "relevant", vi: "có liên quan, thích đáng" },
+        { en: "reliable", vi: "đáng tin cậy" },
+        { en: "relinquish", vi: "từ bỏ, buông xuôi" },
+        { en: "reluctant", vi: "miễn cưỡng, bất đắc dĩ" },
+        { en: "remedy", vi: "phương thuốc, biện pháp cứu chữa" },
+        { en: "remnant", vi: "tàn dư, đồ thừa" },
+        { en: "render", vi: "làm cho, hoàn trả" },
+        { en: "renovate", vi: "cải tạo, nâng cấp" },
+        { en: "renowned", vi: "nổi tiếng, lừng danh" },
+        { en: "repel", vi: "đẩy lùi, khước từ" },
+        { en: "replenish", vi: "làm đầy lại, bổ sung" },
+        { en: "replicate", vi: "nhân bản, tái tạo" },
+        { en: "repudiate", vi: "từ chối, cự tuyệt" },
+        { en: "resemble", vi: "giống với, tương tự" },
+        { en: "resent", vi: "bực tức, phẫn nộ" },
+        { en: "reside", vi: "cư trú, trú ngụ" },
+        { en: "residue", vi: "phần còn lại, thặng dư" },
+        { en: "resilient", vi: "kiên cường, mau phục hồi" },
+        { en: "resolute", vi: "kiên quyết, cương quyết" },
+        { en: "respective", vi: "tương ứng, riêng rẽ" },
+        { en: "restrain", vi: "kiềm chế, cản trở" },
+        { en: "restrict", vi: "hạn chế, giới hạn" },
+        { en: "retain", vi: "giữ lại, duy trì" },
+        { en: "retard", vi: "làm chậm lại, cản trở" },
+        { en: "revere", vi: "tôn kính, sùng kính" },
+        { en: "reverse", vi: "đảo ngược, lùi lại" },
+        { en: "revise", vi: "xem xét lại, duyệt lại" },
+        { en: "revive", vi: "phục hồi, làm sống lại" },
+        { en: "revoke", vi: "thu hồi, hủy bỏ" },
+        { en: "rigid", vi: "cứng rắn, khắt khe" },
+        { en: "rigorous", vi: "nghiêm ngặt, cẩn trọng" },
+        { en: "robust", vi: "khỏe mạnh, cường tráng" },
+        { en: "rudimentary", vi: "sơ đẳng, thô sơ" },
+        { en: "rupture", vi: "sự vỡ, đứt gãy" },
+        { en: "ruthless", vi: "tàn nhẫn, nhẫn tâm" },
+        { en: "sacrifice", vi: "hy sinh, cúng tế" },
+        { en: "salient", vi: "nổi bật, quan trọng nhất" },
+        { en: "sanction", vi: "lệnh trừng phạt, sự phê chuẩn" },
+        { en: "sanctuary", vi: "khu bảo tồn, nơi tôn nghiêm" },
+        { en: "sanguine", vi: "lạc quan, đầy hy vọng" },
+        { en: "saturate", vi: "bão hòa, thấm đẫm" },
+        { en: "scarce", vi: "khan hiếm, ít ỏi" },
+        { en: "scatter", vi: "rải rác, phân tán" },
+        { en: "scenario", vi: "kịch bản, viễn cảnh" },
+        { en: "scrutinize", vi: "nhìn sờ sờ, xem xét kỹ lưỡng" },
+        { en: "scrutiny", vi: "sự giám sát, kiểm tra gắt gao" },
+        { en: "secular", vi: "thế tục, không liên quan tôn giáo" },
+        { en: "segregate", vi: "cách ly, phân biệt đối xử" },
+        { en: "sequence", vi: "chuỗi, trình tự" },
+        { en: "serene", vi: "thanh bình, tĩnh lặng" },
+        { en: "sever", vi: "chia rẽ, cắt đứt" },
+        { en: "severe", vi: "nghiêm trọng, khắc nghiệt" },
+        { en: "shatter", vi: "vỡ vụn, tiêu tan" },
+        { en: "shrewd", vi: "khôn ngoan, sắc sảo" },
+        { en: "shrink", vi: "co lại, rút ngắn" },
+        { en: "simulate", vi: "mô phỏng, giả vờ" },
+        { en: "simultaneous", vi: "đồng thời, cùng lúc" },
+        { en: "skeptical", vi: "hoài nghi, đa nghi" },
+        { en: "soar", vi: "bay vút lên, tăng vọt" },
+        { en: "solemn", vi: "trang nghiêm, long trọng" },
+        { en: "solicit", vi: "kêu gọi, nài xin" },
+        { en: "solitary", vi: "cô độc, hiu quạnh" },
+        { en: "soothe", vi: "xoa dịu, dỗ dành" },
+        { en: "sophisticated", vi: "tinh vi, phức tạp" },
+        { en: "sparse", vi: "thưa thớt, rải rác" },
+        { en: "specify", vi: "chỉ định, định rõ" },
+        { en: "spectrum", vi: "phổ, quang phổ" },
+        { en: "speculate", vi: "suy đoán, đầu cơ" },
+        { en: "spontaneous", vi: "tự phát, tự nhiên" },
+        { en: "sporadic", vi: "lác đác, lẻ tẻ" },
+        { en: "spur", vi: "khuyến khích, thúc đẩy" },
+        { en: "spurious", vi: "giả mạo, sai lý luận" },
+        { en: "stabilize", vi: "ổn định, làm cho vững vàng" },
+        { en: "stagger", vi: "làm sửng sốt, loạng choạng" },
+        { en: "startle", vi: "làm giật mình, hoảng hốt" },
+        { en: "static", vi: "tĩnh, không thay đổi" },
+        { en: "stationary", vi: "đứng yên, không chuyển động" },
+        { en: "stipulate", vi: "quy định, đặt điều kiện" },
+        { en: "stringent", vi: "nghiêm ngặt, chặt chẽ" },
+        { en: "strive", vi: "cố gắng, phấn đấu" },
+        { en: "stubborn", vi: "bướng bỉnh, ngoan cố" },
+        { en: "stumble", vi: "vấp ngã, tình cờ gặp" },
+        { en: "sturdy", vi: "cứng cáp, vững chắc" },
+        { en: "subordinate", vi: "cấp dưới, phụ thuộc" },
+        { en: "subsequent", vi: "đến sau, theo sau" },
+        { en: "subsidy", vi: "tiền trợ cấp, bao cấp" },
+        { en: "substantial", vi: "đáng kể, thực tế" },
+        { en: "substitute", vi: "thay thế, người thế chỗ" },
+        { en: "subtle", vi: "tinh tế, phảng phất" },
+        { en: "succumb", vi: "chịu thua, đầu hàng" },
+        { en: "suffice", vi: "đủ, đáp ứng được" },
+        { en: "superficial", vi: "hời hợt, bề ngoài" },
+        { en: "superfluous", vi: "thừa thãi, vô dụng" },
+        { en: "supersede", vi: "thế chỗ, thay thế" },
+        { en: "supplement", vi: "phần bổ sung, phụ lục" },
+        { en: "suppress", vi: "đàn áp, kìm nén" },
+        { en: "surge", vi: "sự trào dâng, tăng đột ngột" },
+        { en: "surpass", vi: "vượt trội, vượt qua" },
+        { en: "surplus", vi: "thặng dư, số dư" },
+        { en: "surrogate", vi: "đại diện, người thay thế" },
+        { en: "susceptible", vi: "dễ bị ảnh hưởng, nhạy cảm" },
+        { en: "sustain", vi: "duy trì, chống đỡ" },
+        { en: "symmetry", vi: "sự đối xứng" },
+        { en: "symptom", vi: "triệu chứng, dấu hiệu" },
+        { en: "syndrome", vi: "hội chứng" },
+        { en: "synthesis", vi: "sự tổng hợp" },
+        { en: "synthetic", vi: "tổng hợp, nhân tạo" },
+        { en: "tackle", vi: "giải quyết, xử lý" },
+        { en: "tactful", vi: "khéo xử, lịch thiệp" },
+        { en: "tame", vi: "thuần chủng, dễ bảo" },
+        { en: "tangible", vi: "hữu hình, có thể sờ mó" },
+        { en: "tangle", vi: "sự mớ rắc rối, lộn xộn" },
+        { en: "tardy", vi: "chậm chạp, trễ nải" },
+        { en: "tedious", vi: "tẻ nhạt, chán ngắt" },
+        { en: "temperament", vi: "khí chất, tính khí" },
+        { en: "temporary", vi: "tạm thời, chốc lát" },
+        { en: "tempt", vi: "cám dỗ, xúi giục" },
+        { en: "tenant", vi: "người thuê nhà" },
+        { en: "tendency", vi: "xu hướng, chiều hướng" },
+        { en: "tentative", vi: "tạm thời, ngập ngừng" },
+        { en: "terminate", vi: "chấm dứt, kết thúc" },
+        { en: "terrain", vi: "địa hình, địa thế" },
+        { en: "terrify", vi: "làm kinh hãi" },
+        { en: "testify", vi: "làm chứng, chứng tỏ" },
+        { en: "theoretical", vi: "thuộc về lý thuyết" },
+        { en: "therapy", vi: "liệu pháp, sự trị liệu" },
+        { en: "thorough", vi: "cẩn thận, kỹ lưỡng" },
+        { en: "thrive", vi: "phát triển mạnh, thịnh vượng" },
+        { en: "tolerate", vi: "tha thứ, khoan dung" },
+        { en: "toxic", vi: "độc hại" },
+        { en: "trait", vi: "đặc điểm, nét tiêu biểu" },
+        { en: "transaction", vi: "giao dịch, sự buôn bán" },
+        { en: "transcend", vi: "vượt quá, hơn hẳn" },
+        { en: "transform", vi: "biến đổi, biến hóa" },
+        { en: "transient", vi: "thoáng qua, chớp nhoáng" },
+        { en: "transmit", vi: "truyền đạt, phát sóng" },
+        { en: "transparent", vi: "trong suốt, minh bạch" },
+        { en: "trauma", vi: "chấn thương, tổn thương tâm lý" },
+        { en: "tremendous", vi: "to lớn, khủng khiếp" },
+        { en: "trigger", vi: "kích hoạt, gây ra" },
+        { en: "triumph", vi: "chiến thắng, thành tựu" },
+        { en: "trivial", vi: "tầm thường, vặt vãnh" },
+        { en: "turbulent", vi: "hỗn loạn, sóng gió" },
+        { en: "ultimate", vi: "cuối cùng, tối tân" },
+        { en: "unanimous", vi: "nhất trí, đồng lòng" },
+        { en: "undergo", vi: "trải qua, chịu đựng" },
+        { en: "undermine", vi: "làm suy yếu, phá hoại" },
+        { en: "undertake", vi: "đảm nhận, cam kết" },
+        { en: "unify", vi: "thống nhất, hợp nhất" },
+        { en: "unique", vi: "độc đáo, duy nhất" },
+        { en: "universal", vi: "phổ quát, vạn năng" },
+        { en: "unprecedented", vi: "chưa từng có tiền lệ" },
+        { en: "upheaval", vi: "sự biến động, biến cường" },
+        { en: "urban", vi: "thuộc đô thị, thành phố" },
+        { en: "urge", vi: "thúc giục, khao khát" },
+        { en: "utilize", vi: "tận dụng, sử dụng" },
+        { en: "vacant", vi: "trống rỗng, khuyết" },
+        { en: "vague", vi: "mơ hồ, lờ mờ" },
+        { en: "valid", vi: "hợp lệ, có giá trị" },
+        { en: "vanish", vi: "biến mất, tiêu tan" },
+        { en: "variable", vi: "có thể thay đổi, biến số" },
+        { en: "vast", vi: "rộng lớn, mênh mông" },
+        { en: "velocity", vi: "vận tốc, tốc độ" },
+        { en: "venerate", vi: "tôn kính, sùng bái" },
+        { en: "venture", vi: "dự án mạo hiểm, liều lĩnh" },
+        { en: "verbal", vi: "bằng lời nói, bằng miệng" },
+        { en: "verify", vi: "xác minh, thẩm tra" },
+        { en: "versatile", vi: "linh hoạt, đa năng" },
+        { en: "vertical", vi: "thẳng đứng, dọc" },
+        { en: "vessel", vi: "mạch máu, tàu thuyền" },
+        { en: "viable", vi: "khả thi, có thể tồn tại" },
+        { en: "vibrant", vi: "sôi động, rực rỡ" },
+        { en: "vicinity", vi: "vùng lân cận" },
+        { en: "vicious", vi: "xấu xa, ác độc" },
+        { en: "vigorous", vi: "mạnh mẽ, sôi nổi" },
+        { en: "violate", vi: "vi phạm, xâm phạm" },
+        { en: "virtual", vi: "ảo, thực chất" },
+        { en: "virtue", vi: "đức hạnh, ưu điểm" },
+        { en: "vital", vi: "quan trọng, sống còn" },
+        { en: "vivid", vi: "sống động, chói lọi" },
+        { en: "volume", vi: "khối lượng, âm lượng" },
+        { en: "voluntary", vi: "tự nguyện" },
+        { en: "vulnerable", vi: "dễ bị tổn thương" },
+        { en: "wander", vi: "đi lang thang" },
+        { en: "warrant", vi: "đảm bảo, lệnh bắt" },
+        { en: "wary", vi: "thận trọng, cảnh giác" },
+        { en: "wealth", vi: "sự giàu có, tài sản" },
+        { en: "weigh", vi: "cân nhắc, nặng" },
+        { en: "weird", vi: "kỳ lạ, kỳ dị" },
+        { en: "welfare", vi: "phúc lợi, an sinh" },
+        { en: "wholesome", vi: "lành mạnh, tốt cho sức khỏe" },
+        { en: "widespread", vi: "lan rộng, phổ biến" },
+        { en: "wisdom", vi: "sự khôn ngoan, trí tuệ" },
+        { en: "withdraw", vi: "rút lui, rút tiền" },
+        { en: "withhold", vi: "giữ lại, từ chối không cho" },
+        { en: "withstand", vi: "chịu đựng, chống lại" },
+        { en: "witness", vi: "chứng kiến, nhân chứng" },
+        { en: "worthwhile", vi: "đáng giá, bõ công" },
+        { en: "wreck", vi: "phá hỏng, xác tàu xe" },
+        { en: "yield", vi: "sản lượng, nhượng bộ" },
+        { en: "zeal", vi: "lòng hăng hái, nhiệt huyết" },
+        { en: "zenith", vi: "thiên đỉnh, thời kỳ hoàng kim" },
+	{ en: "abate", vi: "làm dịu đi, giảm bớt" },
+        { en: "abdicate", vi: "từ bỏ quyền lợi, thoái vị" },
+        { en: "abhor", vi: "ghê tởm, ghét cay ghét đắng" },
+        { en: "abide", vi: "tuân thủ, chịu đựng" },
+        { en: "abolish", vi: "thủ tiêu, bãi bỏ" },
+        { en: "abound", vi: "có rất nhiều, dồi dào" },
+        { en: "abridge", vi: "rút ngắn, tóm tắt" },
+        { en: "abstain", vi: "kiêng khem, nhịn" },
+        { en: "abundance", vi: "sự phong phú, dồi dào" },
+        { en: "accord", vi: "hiệp định, sự đồng lòng" },
+        { en: "acquaint", vi: "làm quen, cho biết" },
+        { en: "acquit", vi: "tuyên án trắng án, tha bổng" },
+        { en: "acrimony", vi: "sự gay gắt, chua cay" },
+        { en: "acumen", vi: "sự nhạy bén, sắc sảo" },
+        { en: "adhere", vi: "dính chặt vào, tuân thủ" },
+        { en: "adorn", vi: "trang trí, tô điểm" },
+        { en: "adroit", vi: "khéo léo, tháo vát" },
+        { en: "adulation", vi: "sự nịnh hót, tâng bốc" },
+        { en: "advent", vi: "sự xuất hiện, sự ra đời" },
+        { en: "adversary", vi: "kẻ thù, đối thủ" },
+        { en: "aesthetic", vi: "thuộc về thẩm mỹ" },
+        { en: "affable", vi: "niềm nở, ân cần" },
+        { en: "affinity", vi: "sự giống nhau, sự thu hút" },
+        { en: "affirm", vi: "khẳng định, xác nhận" },
+        { en: "afflict", vi: "làm đau đớn, làm khổ sở" },
+        { en: "agitate", vi: "kích động, làm xôn xao" },
+        { en: "agrarian", vi: "thuộc về nông nghiệp, ruộng đất" },
+        { en: "alacrity", vi: "sự sốt sắng, hăng hái" },
+        { en: "alienate", vi: "làm xa lánh, ghẻ lạnh" },
+        { en: "allege", vi: "cáo buộc, quả quyết (không có bằng chứng)" },
+        { en: "allude", vi: "ám chỉ, nói bóng gió" },
+        { en: "allure", vi: "sức hấp dẫn, quyến rũ" },
+        { en: "aloof", vi: "lãnh đạm, xa cách" },
+        { en: "altruism", vi: "lòng vị tha, chủ nghĩa vị tha" },
+        { en: "amalgamate", vi: "pha trộn, hợp nhất" },
+        { en: "amass", vi: "tích lũy, cóp nhặt" },
+        { en: "ambient", vi: "bao quanh, xung quanh" },
+        { en: "ameliorate", vi: "cải thiện, làm tốt hơn" },
+        { en: "amenable", vi: "dễ bảo, tuân phục" },
+        { en: "amiable", vi: "tử tế, tốt bụng" },
+        { en: "amicable", vi: "thân thiện, hòa giải" },
+        { en: "amnesty", vi: "sự ân xá" },
+        { en: "anachronism", vi: "sự sai niên đại, lỗi thời" },
+        { en: "analogous", vi: "tương tự, giống nhau" },
+        { en: "anarchy", vi: "tình trạng vô chính phủ" },
+        { en: "anecdote", vi: "giai thoại, chuyện vặt" },
+        { en: "anguish", vi: "nỗi đau buồn, thống khổ" },
+        { en: "animosity", vi: "sự thù oán, ác cảm" },
+        { en: "annul", vi: "hủy bỏ, bãi bỏ" },
+        { en: "anonymous", vi: "nặc danh, giấu tên" },
+        { en: "antidote", vi: "thuốc giải độc, biện pháp chống lại" },
+        { en: "antipathy", vi: "ác cảm, sự tiêu cực" },
+        { en: "antiquated", vi: "cổ hủ, cũ kỹ" },
+        { en: "apex", vi: "đỉnh cao nhất" },
+        { en: "appalling", vi: "làm kinh hãi, tồi tệ" },
+        { en: "appease", vi: "khuyên giải, xoa dịu" },
+        { en: "appraise", vi: "đánh giá, định giá" },
+        { en: "apprehend", vi: "bắt giữ, hiểu thấu" },
+        { en: "apprehensive", vi: "lo lắng, sợ hãi" },
+        { en: "aptitude", vi: "năng khiếu, khả năng" },
+        { en: "arbiter", vi: "trọng tài, người phân xử" },
+        { en: "ardent", vi: "hăng hái, mãnh liệt" },
+        { en: "arduous", vi: "gian khổ, gay go" },
+        { en: "arid", vi: "khô cằn, vô vị" },
+        { en: "arrogant", vi: "kiêu ngạo, ngạo mạn" },
+        { en: "artifice", vi: "mưu mẹo, kỹ xảo" },
+        { en: "ascend", vi: "đi lên, thăng tiến" },
+        { en: "aspiration", vi: "nguyện vọng, khát vọng" },
+        { en: "assail", vi: "tấn công dồn dập" },
+        { en: "assent", vi: "sự đồng ý, tán thành" },
+        { en: "assuage", vi: "làm dịu bớt, an ủi" },
+        { en: "astound", vi: "làm kinh ngạc" },
+        { en: "asylum", vi: "nơi tị nạn, bệnh viện tâm thần" },
+        { en: "atone", vi: "chuộc lỗi, đền bù" },
+        { en: "atrophy", vi: "sự teo lại, suy giảm" },
+        { en: "attest", vi: "chứng nhận, nhận thực" },
+        { en: "attribute", vi: "quy cho, thuộc tính" },
+        { en: "audacious", vi: "táo bạo, trơ tráo" },
+        { en: "austerity", vi: "sự khắc khổ, thắt lưng buộc bụng" },
+        { en: "authentic", vi: "xác thực, đáng tin" },
+        { en: "authoritarian", vi: "độc đoán, độc tài" },
+        { en: "autocrat", vi: "kẻ độc tài" },
+        { en: "auxiliary", vi: "phụ trợ, hỗ trợ" },
+        { en: "avarice", vi: "lòng tham lam, hám lợi" },
+        { en: "avert", vi: "ngăn chặn, ngoảnh mặt đi" },
+        { en: "avid", vi: "khao khát, say sưa" },
+        { en: "axiom", vi: "chân lý, tiên đề" },
+        { en: "balk", vi: "chần chừ, ngần ngại" },
+        { en: "banal", vi: "tầm thường, sáo rỗng" },
+        { en: "bane", vi: "tai ương, nguyên nhân suy sụp" },
+        { en: "banish", vi: "trục xuất, xua đuổi" },
+        { en: "barricade", vi: "chướng ngại vật, hàng rào phòng thủ" },
+        { en: "barter", vi: "trao đổi hàng hóa" },
+        { en: "beguile", vi: "đánh lừa, lừa gạt" },
+        { en: "belie", vi: "gây nhầm lẫn, làm cho sai" },
+        { en: "belittle", vi: "coi nhẹ, xem thường" },
+        { en: "belligerent", vi: "tham chiến, hiếu chiến" },
+        { en: "benefactor", vi: "nhà hảo tâm, ân nhân" },
+        { en: "berate", vi: "mắng mỏ, chỉ trích dữ dội" },
+        { en: "bereft", vi: "bị tước đi, mất mát" }
+        // ---> BẠN HÃY COPY TOÀN BỘ CÁC TỪ ĐƠN CŨ VÀ DÁN TIẾP VÀO ĐÂY
+    ];
+
+    // ==========================================
+    // KHO DỮ LIỆU SỐ 2: CHỈ CHỨA CỤM TỪ (COLLOCATIONS)
+    // ==========================================
+    const collocations = [
+        { en: "exacerbate a problem", vi: "làm trầm trọng thêm vấn đề" },
+        { en: "address the root cause", vi: "giải quyết nguyên nhân gốc rễ" },
+        { en: "acquire in-depth knowledge", vi: "tiếp thu kiến thức chuyên sâu" },
+        { en: "inflict severe damage on", vi: "gây thiệt hại nặng nề cho" },
+        { en: "play a pivotal role", vi: "đóng vai trò then chốt" },
+	{ en: "exacerbate a problem", vi: "làm trầm trọng thêm vấn đề" },
+        { en: "address the root cause", vi: "giải quyết nguyên nhân gốc rễ" },
+        { en: "acquire in-depth knowledge", vi: "tiếp thu kiến thức chuyên sâu" },
+        { en: "inflict severe damage on", vi: "gây thiệt hại nặng nề cho" },
+        { en: "undergo a profound transformation", vi: "trải qua sự thay đổi sâu sắc" },
+        { en: "exert a detrimental impact on", vi: "gây ra tác động bất lợi cho" },
+        { en: "provide a lucrative opportunity", vi: "cung cấp cơ hội sinh lợi" },
+        { en: "violate established regulations", vi: "vi phạm các quy định hiện hành" },
+        { en: "play a pivotal role", vi: "đóng vai trò then chốt" },
+        { en: "a stark contrast", vi: "sự khác biệt rõ rệt" },
+        { en: "a viable solution", vi: "một giải pháp khả thi" },
+        { en: "a compelling justification", vi: "một lý do thuyết phục" },
+        { en: "a pressing issue", vi: "một vấn đề cấp bách" },
+        { en: "fundamentally different", vi: "khác biệt về mặt bản chất" },
+        { en: "entirely erroneous", vi: "hoàn toàn sai lầm" },
+        { en: "phenomenally successful", vi: "thành công vang dội" },
+        { en: "abundantly clear", vi: "cực kỳ rõ ràng" },
+        { en: "inextricably linked", vi: "gắn bó chặt chẽ" },
+        { en: "reap the benefits of", vi: "hưởng lợi từ" },
+        { en: "pave the way for", vi: "mở đường cho" },
+        { en: "boil down to", vi: "chung quy lại là" },
+        { en: "take a heavy toll on", vi: "gây tổn hại nặng nề lên" },
+        { en: "a double-edged sword", vi: "con dao hai lưỡi" },
+	{ en: "mitigate the environmental impact", vi: "giảm nhẹ tác động môi trường" },
+        { en: "implement stringent measures", vi: "áp dụng các biện pháp nghiêm ngặt" },
+        { en: "bridge the gap between", vi: "thu hẹp khoảng cách giữa" },
+        { en: "allocate resources efficiently", vi: "phân bổ tài nguyên hiệu quả" },
+        { en: "foster a sense of community", vi: "thúc đẩy ý thức cộng đồng" },
+        { en: "hone practical skills", vi: "mài giũa kỹ năng thực tế" },
+        { en: "a demanding working environment", vi: "môi trường làm việc khắt khe" },
+        { en: "broaden one's horizons", vi: "mở rộng tầm nhìn" },
+        { en: "strive for excellence", vi: "phấn đấu cho sự xuất sắc" },
+        { en: "tailor educational programs", vi: "điều chỉnh chương trình giáo dục" },
+        { en: "lead a sedentary lifestyle", vi: "có lối sống ít vận động" },
+        { en: "alleviate stress", vi: "giảm bớt căng thẳng" },
+        { en: "boost the immune system", vi: "tăng cường hệ miễn dịch" },
+        { en: "adopt a balanced diet", vi: "áp dụng chế độ ăn uống cân bằng" },
+        { en: "a paradigm shift", vi: "một sự thay đổi toàn diện về nhận thức" },
+        { en: "catalyst for change", vi: "chất xúc tác cho sự thay đổi" },
+        { en: "widespread public concern", vi: "mối quan tâm sâu rộng của công chúng" },
+        { en: "gain a competitive edge", vi: "đạt được lợi thế cạnh tranh" },
+        { en: "derive a sense of satisfaction", vi: "có được cảm giác thỏa mãn" },
+        { en: "yield positive results", vi: "mang lại kết quả tích cực" },
+        { en: "in the foreseeable future", vi: "trong tương lai gần" },
+        { en: "a vast array of", vi: "một loạt các" },
+        { en: "an integral part of", vi: "một phần không thể thiếu của" },
+        { en: "a stark reminder of", vi: "một lời nhắc nhở phũ phàng về" },
+        { en: "pose a significant threat to", vi: "đặt ra mối đe dọa đáng kể cho" },
+        { en: "a prerequisite for", vi: "điều kiện tiên quyết cho" },
+        { en: "place a heavy burden on", vi: "đặt gánh nặng lên" },
+        { en: "a marked deterioration in", vi: "sự suy thoái rõ rệt trong" },
+        { en: "fall prey to", vi: "trở thành nạn nhân của" },
+        { en: "a recipe for disaster", vi: "mầm mống của thảm họa" },
+        { en: "turn a blind eye to", vi: "nhắm mắt làm ngơ trước" },
+        { en: "take proactive steps", vi: "thực hiện các bước chủ động" },
+        { en: "a daunting task", vi: "một nhiệm vụ gian nan" },
+        { en: "a fierce competition", vi: "một cuộc cạnh tranh khốc liệt" },
+        { en: "generate substantial revenue", vi: "tạo ra doanh thu đáng kể" },
+        { en: "an unprecedented scale", vi: "một quy mô chưa từng có" },
+        { en: "bear a strong resemblance to", vi: "mang sự tương đồng lớn với" },
+        { en: "a closely knit community", vi: "một cộng đồng gắn bó chặt chẽ" },
+        { en: "a glaring example of", vi: "một ví dụ rành rành của" },
+        { en: "shirk one's responsibilities", vi: "trốn tránh trách nhiệm" },
+        { en: "a fundamental human right", vi: "một quyền cơ bản của con người" },
+        { en: "a profound impact on", vi: "một tác động sâu sắc đến" },
+        { en: "stem from", vi: "bắt nguồn từ" },
+        { en: "act as a deterrent", vi: "đóng vai trò như một sự răn đe" },
+        { en: "a vicious cycle", vi: "một vòng luẩn quẩn" },
+        { en: "a cornerstone of", vi: "nền tảng của" },
+        { en: "a surge in demand", vi: "sự tăng vọt về nhu cầu" },
+        { en: "put something at risk", vi: "đặt thứ gì đó vào vòng nguy hiểm" },
+        { en: "be highly indicative of", vi: "biểu hiện rõ ràng cho" },
+        { en: "a mutually beneficial relationship", vi: "một mối quan hệ đôi bên cùng có lợi" },
+        { en: "strike a delicate balance", vi: "đạt được sự cân bằng tinh tế" },
+        { en: "a highly controversial issue", vi: "một vấn đề gây tranh cãi lớn" },
+        { en: "be heavily reliant on", vi: "phụ thuộc nặng nề vào" },
+        { en: "champion the cause of", vi: "ủng hộ, đấu tranh cho" },
+        { en: "curb the spread of", vi: "ngăn chặn sự lây lan của" },
+        { en: "exert immense pressure on", vi: "gây áp lực to lớn lên" },
+        { en: "a sweeping generalization", vi: "một sự đánh giá vơ đũa cả nắm" },
+        { en: "have a vested interest in", vi: "có quyền lợi gắn liền với" },
+        { en: "a deep-seated belief", vi: "một niềm tin ăn sâu bám rễ" },
+        { en: "keep pace with", vi: "bắt kịp với" },
+        { en: "make significant strides in", vi: "có những bước tiến đáng kể trong" },
+        { en: "a far-reaching consequence", vi: "một hậu quả sâu rộng" },
+        { en: "resort to extreme measures", vi: "dùng đến các biện pháp cực đoan" },
+        { en: "turn the tide", vi: "đảo ngược tình thế" },
+        { en: "an insurmountable obstacle", vi: "một trở ngại không thể vượt qua" },
+        { en: "a prime example", vi: "một ví dụ điển hình" },
+        { en: "a heated debate", vi: "một cuộc tranh luận nảy lửa" },
+        { en: "be intertwined with", vi: "đan xen, gắn liền với" },
+        { en: "a temporary setback", vi: "một bước lùi tạm thời" },
+        { en: "a defining characteristic", vi: "một đặc điểm định hình" },
+	{ en: "irreversible damage", vi: "tổn thất không thể khắc phục" },
+        { en: "a pressing concern", vi: "một mối bận tâm cấp bách" },
+        { en: "a technological breakthrough", vi: "một bước đột phá về công nghệ" },
+        { en: "allocate funds", vi: "phân bổ quỹ/ngân sách" },
+        { en: "an economic recession", vi: "một cuộc suy thoái kinh tế" },
+        { en: "cognitive development", vi: "sự phát triển nhận thức" },
+        { en: "critical thinking", vi: "tư duy phản biện" },
+        { en: "rote learning", vi: "cách học vẹt" },
+        { en: "bridge the cultural divide", vi: "thu hẹp khoảng cách văn hóa" },
+        { en: "a sense of belonging", vi: "cảm giác thuộc về (cộng đồng)" },
+        { en: "hands-on experience", vi: "kinh nghiệm thực tế" },
+        { en: "theoretical knowledge", vi: "kiến thức lý thuyết" },
+        { en: "a lucrative income", vi: "một mức thu nhập béo bở" },
+        { en: "a profound influence on", vi: "một ảnh hưởng sâu sắc đến" },
+        { en: "a highly controversial topic", vi: "một chủ đề gây tranh cãi gay gắt" },
+        { en: "foster creativity", vi: "nuôi dưỡng sự sáng tạo" },
+        { en: "a sedentary occupation", vi: "một công việc ít vận động" },
+        { en: "chronic diseases", vi: "các căn bệnh mãn tính" },
+        { en: "a paradigm of success", vi: "một mô hình/chuẩn mực của sự thành công" },
+        { en: "unprecedented growth", vi: "sự tăng trưởng chưa từng có" },
+        { en: "a daunting prospect", vi: "một viễn cảnh đáng sợ/nan giải" },
+        { en: "a wealth of knowledge", vi: "một kho tàng kiến thức" },
+        { en: "social inequality", vi: "bất bình đẳng xã hội" },
+        { en: "a widely held belief", vi: "một niềm tin phổ biến" },
+        { en: "bear the brunt of", vi: "chịu hậu quả nặng nề nhất của" },
+        { en: "a formidable challenge", vi: "một thử thách đáng gờm" },
+        { en: "an integral component", vi: "một thành phần không thể thiếu" },
+        { en: "a surge in popularity", vi: "sự bùng nổ về mức độ phổ biến" },
+        { en: "a blatant disregard for", vi: "sự coi thường trắng trợn đối với" },
+        { en: "a stark reality", vi: "một thực tế phũ phàng" },
+        { en: "take precedence over", vi: "được ưu tiên hơn, chiếm ưu thế hơn" },
+        { en: "a concerted effort", vi: "một nỗ lực chung, nỗ lực đồng lòng" },
+        { en: "a radical change", vi: "một sự thay đổi triệt để" },
+        { en: "a deep-rooted prejudice", vi: "một định kiến ăn sâu bám rễ" },
+        { en: "an underlying cause", vi: "một nguyên nhân sâu xa" },
+        { en: "a fleeting moment", vi: "một khoảnh khắc thoáng qua" },
+        { en: "a robust economy", vi: "một nền kinh tế vững mạnh" },
+        { en: "a prime candidate", vi: "một ứng cử viên sáng giá" },
+        { en: "an impartial observer", vi: "một người quan sát khách quan" },
+        { en: "a comprehensive approach", vi: "một cách tiếp cận toàn diện" },
+        { en: "a sweeping reform", vi: "một cuộc cải cách toàn diện/sâu rộng" },
+        { en: "an innate ability", vi: "một khả năng bẩm sinh" },
+        { en: "meticulous attention to detail", vi: "sự chú ý tỉ mỉ đến từng chi tiết" },
+        { en: "a volatile market", vi: "một thị trường đầy biến động" },
+        { en: "highly sought-after skills", vi: "những kỹ năng được săn đón nhiều" },
+        { en: "a profound sense of", vi: "một cảm giác sâu sắc về" },
+        { en: "a prevailing trend", vi: "một xu hướng thịnh hành" },
+        { en: "an indispensable tool", vi: "một công cụ không thể thiếu" },
+        { en: "a monumental task", vi: "một nhiệm vụ vô cùng lớn lao" },
+        { en: "mutually exclusive options", vi: "các lựa chọn loại trừ lẫn nhau" },
+        { en: "a fleeting glimpse", vi: "một cái nhìn thoáng qua" },
+        { en: "an alarming rate", vi: "một mức độ đáng báo động" },
+        { en: "wreak havoc on", vi: "tàn phá, gây thiệt hại nặng nề cho" },
+        { en: "a wealth of experience", vi: "bề dày kinh nghiệm" },
+        { en: "a heated argument", vi: "một cuộc tranh cãi nảy lửa" },
+        { en: "a foregone conclusion", vi: "một kết quả đã được dự báo trước" },
+        { en: "a stepping stone", vi: "một bước đệm" },
+        { en: "a resounding success", vi: "một thành công vang dội" },
+        { en: "a profound realization", vi: "một sự nhận ra sâu sắc" },
+        { en: "a vested interest", vi: "một quyền lợi gắn liền" },
+        { en: "a harsh reality", vi: "một thực tại khắc nghiệt" },
+        { en: "a viable alternative", vi: "một sự thay thế khả thi" },
+        { en: "a fierce opponent", vi: "một đối thủ đáng gờm" },
+        { en: "a steady decline", vi: "một sự suy giảm đều đặn" },
+        { en: "a remarkable achievement", vi: "một thành tựu đáng chú ý" },
+	{ en: "spark a heated debate", vi: "châm ngòi cho một cuộc tranh luận nảy lửa" },
+        { en: "reach a consensus", vi: "đạt được sự đồng thuận" },
+        { en: "pose a dilemma", vi: "đặt ra một tình thế tiến thoái lưỡng nan" },
+        { en: "a driving force behind", vi: "động lực thúc đẩy phía sau" },
+        { en: "a widely recognized fact", vi: "một sự thật được công nhận rộng rãi" },
+        { en: "a far-fetched idea", vi: "một ý tưởng xa vời, khó tin" },
+        { en: "a fundamental shift", vi: "một sự chuyển biến căn bản" },
+        { en: "a growing disparity", vi: "sự chênh lệch ngày càng lớn" },
+        { en: "a staggering amount", vi: "một số lượng đáng kinh ngạc" },
+        { en: "a heavy reliance on", vi: "sự phụ thuộc nặng nề vào" },
+        { en: "a dire consequence", vi: "một hậu quả thảm khốc" },
+        { en: "a subtle difference", vi: "một sự khác biệt tinh tế" },
+        { en: "the sheer volume of", vi: "số lượng khổng lồ của" },
+        { en: "a striking contrast", vi: "sự tương phản rõ rệt" },
+        { en: "a pivotal moment", vi: "một khoảnh khắc bước ngoặt" },
+        { en: "compelling evidence", vi: "bằng chứng thuyết phục" },
+        { en: "a blatant violation", vi: "sự vi phạm trắng trợn" },
+        { en: "strict adherence to", vi: "sự tuân thủ nghiêm ngặt đối với" },
+        { en: "the rapid proliferation of", vi: "sự gia tăng nhanh chóng của" },
+        { en: "a severe shortage", vi: "sự thiếu hụt trầm trọng" },
+        { en: "sustainable development", vi: "sự phát triển bền vững" },
+        { en: "a long-term commitment", vi: "một cam kết dài hạn" },
+        { en: "a primary objective", vi: "một mục tiêu hàng đầu" },
+        { en: "a secondary consideration", vi: "một mối quan tâm thứ yếu" },
+        { en: "a concerted action", vi: "một hành động phối hợp" },
+        { en: "a proactive approach", vi: "một cách tiếp cận chủ động" },
+        { en: "a reactive measure", vi: "một biện pháp đối phó (thụ động)" },
+        { en: "a mutually acceptable solution", vi: "một giải pháp được cả hai bên chấp nhận" },
+        { en: "a steep learning curve", vi: "một quá trình học tập đầy gian nan lúc đầu" },
+        { en: "the vast majority", vi: "đại đa số" },
+        { en: "a significant milestone", vi: "một cột mốc quan trọng" },
+        { en: "a profound grasp of", vi: "sự am hiểu sâu sắc về" },
+        { en: "sheer determination", vi: "một sự quyết tâm tuyệt đối" },
+        { en: "fierce loyalty", vi: "sự trung thành mãnh liệt" },
+        { en: "a rigid framework", vi: "một khuôn khổ cứng nhắc" },
+        { en: "a flexible approach", vi: "một cách tiếp cận linh hoạt" },
+        { en: "a harsh environment", vi: "một môi trường khắc nghiệt" },
+        { en: "a fragile ecosystem", vi: "một hệ sinh thái mỏng manh" },
+        { en: "a devastating effect", vi: "một tác động tàn phá" },
+        { en: "a beneficial outcome", vi: "một kết quả có lợi" },
+        { en: "constructive criticism", vi: "lời chỉ trích mang tính xây dựng" },
+        { en: "a destructive force", vi: "một sức mạnh hủy diệt" },
+        { en: "a moral obligation", vi: "một nghĩa vụ đạo đức" },
+        { en: "a legal requirement", vi: "một yêu cầu pháp lý" },
+        { en: "a valid argument", vi: "một lập luận hợp lý, có căn cứ" },
+        { en: "flawed logic", vi: "logic sai lầm, có kẽ hở" },
+        { en: "a comprehensive study", vi: "một nghiên cứu toàn diện" },
+        { en: "a brief overview", vi: "một cái nhìn tổng quan ngắn gọn" },
+        { en: "a pressing need", vi: "một nhu cầu cấp thiết" },
+        { en: "a logical conclusion", vi: "một kết luận hợp lý" },
+        { en: "an abstract concept", vi: "một khái niệm trừu tượng" },
+        { en: "empirical evidence", vi: "bằng chứng thực nghiệm" },
+        { en: "a theoretical framework", vi: "một cơ sở/khuôn khổ lý thuyết" },
+        { en: "an overarching theme", vi: "một chủ đề bao trùm" },
+        { en: "a plausible explanation", vi: "một lời giải thích có vẻ hợp lý" }
+        // ---> BẠN HÃY COPY TOÀN BỘ CÁC CỤM TỪ CŨ VÀ DÁN TIẾP VÀO ĐÂY
+    ];
+
+    // --- LOGIC CHUYỂN TAB ---
+    function switchTab(tabIndex) {
+        document.getElementById('btn-tab-1').classList.remove('active');
+        document.getElementById('btn-tab-2').classList.remove('active');
+        document.getElementById('mode-1').classList.remove('active');
+        document.getElementById('mode-2').classList.remove('active');
+        
+        document.getElementById('btn-tab-' + tabIndex).classList.add('active');
+        document.getElementById('mode-' + tabIndex).classList.add('active');
+        
+        // Dừng các trò chơi đang chạy khi chuyển tab
+        clearInterval(typeCountdown);
+        clearInterval(quizCountdown);
+    }
+
+    // ==========================================
+    // LOGIC MỤC 1: GÕ TỪ ĐƠN (Sử dụng mảng singleWords)
+    // ==========================================
+    let typeWordObj;
+    let typeScore = 0;
+    let typeTime = 3600;
+    let isTypePlaying = false;
+    let typeCountdown;
+
+    const typeWordDisplay = document.getElementById('type-word');
+    const typeMeaningDisplay = document.getElementById('type-meaning');
+    const typeInput = document.getElementById('type-input');
+    const typeTimeDisplay = document.getElementById('type-time');
+    const typeScoreDisplay = document.getElementById('type-score');
+
+    function showRandomTypeWord() {
+        const randomIndex = Math.floor(Math.random() * singleWords.length);
+        typeWordObj = singleWords[randomIndex];
+        typeWordDisplay.innerHTML = typeWordObj.en;
+        typeMeaningDisplay.innerHTML = typeWordObj.vi;
+    }
+
+    function initTypeGame() {
+        isTypePlaying = true;
+        typeScore = 0;
+        typeTime = 3600;
+        typeInput.disabled = false;
+        typeInput.value = '';
+        typeInput.focus();
+        typeScoreDisplay.innerHTML = typeScore;
+        typeTimeDisplay.innerHTML = typeTime;
+        
+        showRandomTypeWord();
+        clearInterval(typeCountdown);
+        typeCountdown = setInterval(() => {
+            if (typeTime > 0) {
+                typeTime--;
+                typeTimeDisplay.innerHTML = typeTime;
+            } else {
+                isTypePlaying = false;
+                clearInterval(typeCountdown);
+                typeInput.disabled = true;
+                typeWordDisplay.innerHTML = "Hết giờ!";
+                typeMeaningDisplay.innerHTML = `Điểm của bạn: ${typeScore}`;
+            }
+        }, 1000);
+    }
+
+    typeInput.addEventListener('input', () => {
+        if (isTypePlaying && typeInput.value.toLowerCase().trim() === typeWordObj.en.toLowerCase()) {
+            typeScore++;
+            typeScoreDisplay.innerHTML = typeScore;
+            typeInput.value = '';
+            showRandomTypeWord();
+        }
+    });
+
+    // ==========================================
+    // LOGIC MỤC 2: ÔN THEO CỤM (Sử dụng mảng collocations)
+    // ==========================================
+    let quizScore = 0;
+    let quizTime = 3600;
+    let isQuizPlaying = false;
+    let quizCountdown;
+    let currentQuizWord;
+
+    const quizQuestionDisplay = document.getElementById('quiz-question');
+    const option1Btn = document.getElementById('option-1');
+    const option2Btn = document.getElementById('option-2');
+    const option3Btn = document.getElementById('option-3');
+    const option4Btn = document.getElementById('option-4');
+    const quizTimeDisplay = document.getElementById('quiz-time');
+    const quizScoreDisplay = document.getElementById('quiz-score');
+
+    function showQuizQuestion() {
+        // 1. Chọn 1 cụm từ đúng ngẫu nhiên
+        const correctIndex = Math.floor(Math.random() * collocations.length);
+        currentQuizWord = collocations[correctIndex];
+
+        // 2. Chọn 3 cụm từ sai ngẫu nhiên
+        let wrongIndices = [];
+        while(wrongIndices.length < 3) {
+            let randomIndex = Math.floor(Math.random() * collocations.length);
+            if(randomIndex !== correctIndex && !wrongIndices.includes(randomIndex)) {
+                wrongIndices.push(randomIndex);
+            }
+        }
+
+        // Hiển thị câu hỏi tiếng Việt
+        quizQuestionDisplay.innerHTML = currentQuizWord.vi;
+
+        // 3. Gom đáp án và xáo trộn
+        const options = [
+            currentQuizWord.en,
+            collocations[wrongIndices[0]].en,
+            collocations[wrongIndices[1]].en,
+            collocations[wrongIndices[2]].en
+        ];
+        options.sort(() => Math.random() - 0.5);
+
+        // 4. Gán đáp án vào 4 nút
+        const btns = [option1Btn, option2Btn, option3Btn, option4Btn];
+        for(let i = 0; i < 4; i++) {
+            btns[i].innerHTML = options[i];
+            btns[i].dataset.correct = (options[i] === currentQuizWord.en);
+            btns[i].disabled = false;
+            btns[i].style.backgroundColor = '';
+            btns[i].style.borderColor = '';
+        }
+    }
+
+    function initQuizGame() {
+        isQuizPlaying = true;
+        quizScore = 0;
+        quizTime = 3600;
+        quizScoreDisplay.innerHTML = quizScore;
+        quizTimeDisplay.innerHTML = quizTime;
+        
+        showQuizQuestion();
+        
+        clearInterval(quizCountdown);
+        quizCountdown = setInterval(() => {
+            if (quizTime > 0) {
+                quizTime--;
+                quizTimeDisplay.innerHTML = quizTime;
+            } else {
+                isQuizPlaying = false;
+                clearInterval(quizCountdown);
+                option1Btn.disabled = true;
+                option2Btn.disabled = true;
+                option3Btn.disabled = true;
+                option4Btn.disabled = true;
+                
+                quizQuestionDisplay.innerHTML = "Hết giờ!";
+                option1Btn.innerHTML = "-";
+                option2Btn.innerHTML = "-";
+                option3Btn.innerHTML = "-";
+                option4Btn.innerHTML = "-";
+            }
+        }, 1000);
+    }
+
+    function checkAnswer(btn) {
+        if (!isQuizPlaying) return;
+
+        if (btn.dataset.correct === "true") {
+            quizScore++;
+            quizScoreDisplay.innerHTML = quizScore;
+            
+            // Đổi màu xanh lá
+            btn.style.backgroundColor = '#d4edda';
+            btn.style.borderColor = '#28a745';
+            
+            // Tạm khóa 4 nút
+            option1Btn.disabled = true;
+            option2Btn.disabled = true;
+            option3Btn.disabled = true;
+            option4Btn.disabled = true;
+            
+            // Chờ 1 giây rồi đổi câu
+            setTimeout(() => {
+                btn.style.borderColor = '';
+                showQuizQuestion();
+            }, 1000);
+            
+        } else {
+            // Đổi màu đỏ và khóa nút đó 3 giây
+            btn.style.backgroundColor = '#ffcccc';
+            btn.style.borderColor = '#e74c3c'; 
+            btn.disabled = true; 
+            
+            setTimeout(() => {
+                btn.style.backgroundColor = '';
+                btn.style.borderColor = '';
+                btn.disabled = false;
+            }, 3000); 
+        }
+    }
+</script>
+</body>
+</html>
